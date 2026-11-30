@@ -743,9 +743,12 @@ function totals(m, v = null) {
    block's end and the next one's start is RUN_BREAK minutes or more (that includes waiting for the rest of a split to
    finish). Each placement counts as one block, and a run's length in minutes runs from its first start to its last end. */
 const RUN_BREAK = 30;
-// For a group (v), only the blocks it attends count, so a skipped block isn't a transition.
+/* For a group (v), only the blocks it attends count, so a skipped block isn't a transition.
+   A block with "Flex" in its name, of any type, is left out: in flex time a student either stays in the class next to
+   it or has free time, so it isn't a move of its own. "Block F, Flex, Block B" is one transition, F to B. */
+const flexNamed = b => /\bflex\b/i.test(b.name);
 function dayTransitions(m, items, v = null) {
-  const counts = x => x.t === 'b' && !!blockOf(m, x.blockId) && (!v || v.open.has(x.blockId));
+  const counts = x => { const b = x.t === 'b' && blockOf(m, x.blockId); return !!b && !flexNamed(b) && (!v || v.open.has(b.id)); };
   const count = seq => seq.filter(counts).length;
   let lo = 0, hi = 0;
   items.forEach(it => {
@@ -1116,7 +1119,7 @@ const num = v => v.toLocaleString('en-US');
 const fmtCount = r => !r ? '0' : r.lo === r.hi ? num(r.lo) : `${num(r.lo)}–${num(r.hi)}`;
 const fmtSpan = v => v >= 60 ? `${Math.floor(v / 60)}h${v % 60 ? ` ${v % 60}m` : ''}` : `${v} min`;
 const runText = r => r.n ? `${r.n} block${r.n > 1 ? 's' : ''} (${fmtSpan(r.span)})` : 'None';
-const TRANS_HELP = 'Each move from one block to the next, including 0-minute passing. Arriving and leaving for the day don\'t count. Every meeting of a block students attend only some of is counted, since any of them could be one a student attends.';
+const TRANS_HELP = 'Each move from one block to the next, including 0-minute passing. Arriving and leaving for the day don\'t count. Blocks with "Flex" in their name are skipped, since in flex time a student stays in class or has free time: Block F, Flex, Block B is one move. Every meeting of a block students attend only some of is counted, since any of them could be one a student attends.';
 const RUN_HELP = `The most class-time blocks in a row that any student has. A run ends at a block that isn't class time, or at a gap of ${RUN_BREAK} minutes or more. Every meeting of a block students attend only some of could be one a student attends, so each can be part of a run.`;
 const RUN_PARTIAL = 'Only some students have a run this long: those in some lanes of a split, or in some groups.';
 const FREE_HELP = 'Time when a student has no block: the block then is for other groups, or is a meeting of a block they attend only some of (like 1 per week). It isn\'t passing time.';
@@ -1689,6 +1692,15 @@ function renderCompareSummary(c, ms, pick) {
   const nDelta = (i, get, f) => i === 0 || ms.length < 2 ? '' : get(0) === get(i) ? '<span class="delta">same</span>' : `<span class="delta">${signed(get(i) - get(0), f)}</span>`;
   const z = r => r || R();
   const timeRow = (label, get) => `<tr><td class="stick">${label}</td>${ms.map((m, i) => `<td class="num">${fmtR(get(i))}${rDelta(get(i), i, get)}</td>`).join('')}</tr>`;
+  // Transitions are counts, which can be ranges too. Both ends are compared, without color, as in Detailed.
+  const cDelta = (r, i, get) => {
+    if (i === 0 || ms.length < 2) return '';
+    const base = get(0), dLo = r.lo - base.lo, dHi = r.hi - base.hi;
+    if (!dLo && !dHi) return '<span class="delta">same</span>';
+    return `<span class="delta">${dLo === dHi ? signed(dLo, num) : `${signed(dLo, num)} low, ${signed(dHi, num)} high`}</span>`;
+  };
+  const countRow = (label, get) => `<tr><td class="stick">${label}</td>${ms.map((m, i) => `<td class="num">${fmtCount(get(i))}${cDelta(get(i), i, get)}</td>`).join('')}</tr>`;
+  const trans = (w, i) => { const t = GR[i].all.f.trans; return z(w == null ? t.all : t.w[w]); };
   const row = (label, help, cell) => `<tr><td class="stick"><span class="help" title="${esc(help)}">${label}</span></td>${ms.map((m, i) => `<td class="num">${cell(SM[i], i)}</td>`).join('')}</tr>`;
   const head = txt => `<tr><th class="stick" colspan="${ms.length + 1}" style="text-align:left">${txt}</th></tr>`;
   const plural = (n, w) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
@@ -1699,6 +1711,8 @@ function renderCompareSummary(c, ms, pick) {
     <div class="tablewrap"><table class="lt"><thead><tr><th class="stick">${unitLabel() === 'min' ? 'Minutes' : 'Hours'}</th>${ms.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>
       ${head('Class time')}
       ${timeRow('Two-week total', i => acad(null, i))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
+      ${head(`<span class="help" title="${esc(TRANS_HELP)}">Transitions</span>`)}
+      ${countRow('Two-week total', i => trans(null, i))}${countRow('Week 1', i => trans(0, i))}${countRow('Week 2', i => trans(1, i))}
       ${head('Worst case for any student')}
       ${row('Longest Gap', GAP_HELP, (s, i) => s.gap.names.length ? `${days(s.gap.days)}${which(s.gap.names)}${nDelta(i, k => SM[k].gap.days, days)}` : '–')}
       ${row('Longest Run', LRUN_HELP, (s, i) => s.run.n ? `${mins(s.run.span)}<span class="delta">${cls(s.run.n)}</span>${nDelta(i, k => SM[k].run.span, mins)}` : '–')}

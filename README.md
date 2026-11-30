@@ -61,7 +61,11 @@ With nothing tagged, every group's totals equal the totals before groups existed
 
 ## Compare: Summary and Detailed
 
-The **Summary / Detailed** switch at the start of the Compare bar picks the view, and the browser remembers it. **Detailed** shows every total. **Summary** shows class time (the two-week total, then Week 1 and Week 2) and four worst-case measures for all students. Each student is one of the grade groups and is in one lane of each split, and the worst any of them has is shown:
+The **Summary / Detailed** switch at the start of the Compare bar picks the view, and the browser remembers it. **Detailed** shows every total. **Summary** shows class time and transitions (each with the two-week total, then Week 1 and Week 2) and four worst-case measures for all students.
+
+**Transitions** (in both views) are the moves from one block to the next. Any block with "Flex" in its name is skipped, whatever its type, because in flex time a student either stays in the class next to it or has free time. "Block F, Flex, Block B" is one transition, F to B.
+
+The worst-case measures: Each student is one of the grade groups and is in one lane of each split, and the worst any of them has is shown:
 
 - **Longest Gap:** the most calendar days between two meetings of the same class. The two weeks repeat, so Week 2 runs on into Week 1, and a class that meets once is 14 days from itself. For a block students attend only some meetings of, the meetings are skipped in whatever way the limit allows that leaves the longest gap.
 - **Longest Run:** the longest stretch of consecutive class blocks, from the first one's start to the last one's end.
