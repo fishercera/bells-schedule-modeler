@@ -29,10 +29,12 @@ STARTERS = [
     ('Hotchkiss_Proposals/h-kiss-block-waterfall-morning-flex--model.json', "Fisher Block Waterfall (Morning Flex)"),
     ('Hotchkiss_Proposals/hyland-2-week.json', 'Hyland Two-Week'),
     ('Hotchkiss_Proposals/hyland-2-week.json', 'Hyland Two-Week (Sat Classes)'),
-    ('Hotchkiss_Proposals/sisk-hotchkiss.json', 'Sisk Traditional (Sat Classes)'),
-    ('Hotchkiss_Proposals/sisk-hotchkiss.json', 'Sisk Traditional (No Saturday)'),
-    ('Hotchkiss_Proposals/sisk-hotchkiss.json', 'Sisk Block (Sat Classes)'),
-    ('Hotchkiss_Proposals/sisk-hotchkiss.json', 'Sisk Block (No Saturday)'),
+    ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Block Revised (Sat Classes)'),
+    ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Block Revised (No Saturday)'),
+    ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Traditional Revised (Sat Classes)'),
+    ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Traditional Revised (No Saturday)'),
+    ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Block Hill-Style (No Saturday)'),
+    ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk 45/70/70 no Saturday'),
 ]
 STARTER_FILE = 'starter-models.js'
 STARTER_TAG = f'<script src="{STARTER_FILE}"></script>'
