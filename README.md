@@ -68,6 +68,8 @@ The **Summary / Detailed** switch at the start of the Compare bar picks the view
 - **Most in sequence:** the most consecutive class blocks.
 - **Heaviest day:** the most different classes on one day.
 
+Longest Gap lists every block with that gap. The other three list every day that has the worst case, such as "Mon W1, Thu W2".
+
 Class blocks are consecutive when they're on the same day, no block of another kind that the student attends comes between them, and the passing between them is 10 minutes or less. (Detailed's longest run still uses its own rule, which a free stretch of 30 minutes or more ends.)
 
 A **flex block** is a class-time block with "Flex" in its name. It doesn't count as a class of its own; it joins a class block it is consecutive with:
