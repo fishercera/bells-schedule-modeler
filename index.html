@@ -950,17 +950,14 @@ function gapsFor(m, v) {
 }
 /* The Summary measures for a model, the worst any student has:
    gap: longest gap in days, with the classes that have it; run: the longest run of consecutive classes, start to
-   end in minutes (n: the most classes in a run that long); seq: the most classes in a run; heavy: the most
-   different classes on one day. run, seq and heavy list the days that have them, in calendar order.
-   tooMany: some day had too many lane combinations to check. */
+   end in minutes (n: its classes); seq: the most classes in a run; heavy: the most different classes on one day,
+   with the days that have it. tooMany: some day had too many lane combinations to check. */
 const sumCache = new WeakMap();
 function summaryStats(m) {
   const key = JSON.stringify(m), hit = sumCache.get(m);
   if (hit && hit.key === key) return hit.res;
-  const res = { gap: { days: 0, names: [] }, run: { span: 0, n: 0, days: [] }, seq: { n: 0, days: [] }, heavy: { n: 0, days: [] }, tooMany: false };
+  const res = { gap: { days: 0, names: [] }, run: { span: 0, n: 0 }, seq: 0, heavy: { n: 0, days: [] }, tooMany: false };
   const addName = (list, x) => { if (!list.includes(x)) list.push(x); };
-  // Keeps the highest value seen in rec.n (or rec[k]) and the days that reach it.
-  const best = (rec, k, v, d) => { if (v > rec[k]) { rec[k] = v; rec.days = [d]; } else if (v && v === rec[k] && !rec.days.includes(d)) rec.days.push(d); };
   sumViews(m).forEach(v => {
     gapsFor(m, v).forEach(g => {
       if (g.days > res.gap.days) res.gap = { days: g.days, names: [g.name] };
@@ -974,16 +971,15 @@ function summaryStats(m) {
         runs.forEach(r => {
           const n = r.filter(x => !isFlex(m, x.b)).length; // classes in the run; joined flex blocks don't add one
           const span = r[r.length - 1].end - r[0].start;
-          if (span > res.run.span) res.run.n = n; else if (span === res.run.span) res.run.n = Math.max(res.run.n, n);
-          best(res.run, 'span', span, d);
-          best(res.seq, 'n', n, d);
+          if (span > res.run.span || span === res.run.span && n > res.run.n) res.run = { span, n };
+          res.seq = Math.max(res.seq, n);
         });
-        best(res.heavy, 'n', new Set(p.filter(x => isAcad(m, x.b) && !isFlex(m, x.b)).map(x => x.b.id)).size, d);
+        const heavy = new Set(p.filter(x => isAcad(m, x.b) && !isFlex(m, x.b)).map(x => x.b.id)).size;
+        if (heavy > res.heavy.n) res.heavy = { n: heavy, days: [dayName(d)] };
+        else if (heavy && heavy === res.heavy.n) addName(res.heavy.days, dayName(d));
       });
     });
   });
-  for (const rec of [res.run, res.seq, res.heavy]) rec.days = rec.days.sort((a, b) => a - b).map(dayName);
-  res.gap.names.sort(natCmp);
   sumCache.set(m, { key, res });
   return res;
 }
@@ -1696,8 +1692,7 @@ function renderCompareSummary(c, ms, pick) {
   const row = (label, help, cell) => `<tr><td class="stick"><span class="help" title="${esc(help)}">${label}</span></td>${ms.map((m, i) => `<td class="num">${cell(SM[i], i)}</td>`).join('')}</tr>`;
   const head = txt => `<tr><th class="stick" colspan="${ms.length + 1}" style="text-align:left">${txt}</th></tr>`;
   const plural = (n, w) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
-  // The blocks or days that have the worst case, all of them.
-  const which = list => list.length ? `<span class="delta">${esc(list.join(', '))}</span>` : '';
+  const which = list => list.length ? `<span class="delta">${esc(list.slice(0, 3).join(', '))}${list.length > 3 ? ` +${list.length - 3} more` : ''}</span>` : '';
   const days = n => plural(n, 'day'), mins = n => fmtSpan(n), cls = n => `${num(n)} class${n === 1 ? '' : 'es'}`;
   const acad = (w, i) => { const t = GR[i].all.t; return z(w == null ? t.all.acad : t.w[w].acad); };
   c.innerHTML = `<div class="cmp">${pick}
@@ -1706,8 +1701,8 @@ function renderCompareSummary(c, ms, pick) {
       ${timeRow('Two-week total', i => acad(null, i))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
       ${head('Worst case for any student')}
       ${row('Longest Gap', GAP_HELP, (s, i) => s.gap.names.length ? `${days(s.gap.days)}${which(s.gap.names)}${nDelta(i, k => SM[k].gap.days, days)}` : '–')}
-      ${row('Longest Run', LRUN_HELP, (s, i) => s.run.span ? `${mins(s.run.span)} (${cls(s.run.n)})${which(s.run.days)}${nDelta(i, k => SM[k].run.span, mins)}` : '–')}
-      ${row('Most in sequence', MSEQ_HELP, (s, i) => s.seq.n ? `${cls(s.seq.n)}${which(s.seq.days)}${nDelta(i, k => SM[k].seq.n, cls)}` : '–')}
+      ${row('Longest Run', LRUN_HELP, (s, i) => s.run.n ? `${mins(s.run.span)}<span class="delta">${cls(s.run.n)}</span>${nDelta(i, k => SM[k].run.span, mins)}` : '–')}
+      ${row('Most in sequence', MSEQ_HELP, (s, i) => s.seq ? `${cls(s.seq)}${nDelta(i, k => SM[k].seq, cls)}` : '–')}
       ${row('Heaviest day', HEAVY_HELP, (s, i) => s.heavy.n ? `${cls(s.heavy.n)}${which(s.heavy.days)}${nDelta(i, k => SM[k].heavy.n, cls)}` : '–')}
     </tbody></table></div>
     ${SM.some(s => s.tooMany) ? '<p class="note warnline">Some days have too many lane combinations to check, so the worst-case rows may be too low for those models.</p>' : ''}
