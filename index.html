@@ -850,6 +850,140 @@ function mergeRes(list) {
   Object.keys(t.all.blocks).forEach(id => { if (!ts.every(x => x.all.blocks[id])) part.add(id); });
   return { t, f, part };
 }
+/* ---------- Summary measures (Compare, Summary view) ----------
+   Each is a worst case over the students: every student is in one of the grade groups (Prep, LM, UM, Senior...),
+   follows that group's day (grpView) and is in one lane of each split. With no grade groups, one student attends
+   every block.
+   A class block is a class-time block; a flex is a class-time block with "Flex" in its name. Two class blocks are
+   consecutive when they are on the same day, nothing the student attends that isn't class time comes between them,
+   and the passing between them is at most SEQ_BREAK minutes. A flex joins a class block it is consecutive with
+   (pathRuns has the rules); a flex that joins none is ignored. A joined flex is part of that class's meeting: it adds
+   to a run's minutes but not to its count of classes. */
+const SEQ_BREAK = 10, PATH_MAX = 5000;
+const isFlex = (m, b) => isAcad(m, b) && /\bflex\b/i.test(b.name);
+// Is the flex named for this class block? "A Flex" or "Flex A" is for "Block A" (or a block named "A").
+function flexFor(flexName, clsName) {
+  const x = nameKey(flexName.replace(/\bflex\b/i, ' ').replace(/\s+/g, ' '));
+  const c = nameKey(clsName);
+  return !!x && (c === x || c === `block ${x}`);
+}
+const sumViews = m => { const g = m.groups.filter(x => !isCombo(x) && x.grade); return g.length ? g.map(x => grpView(m, x.id)) : [null]; };
+/* Every path one student of group v can take through day d (one lane per split): the blocks they attend, in time
+   order. null when there are more than PATH_MAX paths. */
+function dayPaths(m, d, v) {
+  const day = m.days[d], attends = b => !!b && (!v || v.open.has(b.id));
+  let paths = [[]];
+  for (const { it, start, end } of layoutSeq(m, day.items, day.start, true)) {
+    if (it.t === 'b') { const b = blockOf(m, it.blockId); if (attends(b)) paths.forEach(p => p.push({ b, start, end })); continue; }
+    const lanes = lanesFor(it, v).map(l => layoutSeq(m, l, start, false).filter(x => x.it.t === 'b')
+      .map(x => ({ b: blockOf(m, x.it.blockId), start: x.start, end: x.end })).filter(x => attends(x.b)));
+    if (!lanes.length) continue;
+    const seen = new Set(), uniq = lanes.filter(L => { const k = L.map(x => `${x.b.id}@${x.start}`).join(); return !seen.has(k) && seen.add(k); });
+    if (paths.length * uniq.length > PATH_MAX) return null;
+    paths = paths.flatMap(p => uniq.map(L => [...p, ...L]));
+  }
+  return paths;
+}
+/* The runs of consecutive class blocks in one path. Each run is a list of { b, start, end, host }: host is the class
+   block a flex joined (the block itself for a class that isn't a flex). Flex blocks join like this:
+   1. a flex named for a class block it is consecutive with joins that block;
+   2. otherwise, a flex consecutive with only one class block joins it;
+   3. otherwise, a flex between two class blocks joins the earlier one, unless the earlier one already has a flex
+      and the later one doesn't, in which case it joins the later one.
+   A flex next to no class block joins nothing and is left out. */
+function pathRuns(m, path) {
+  const segs = []; let cur = [];
+  for (const x of path) {
+    if (!isAcad(m, x.b)) { if (cur.length) segs.push(cur); cur = []; continue; }
+    if (cur.length && x.start - cur[cur.length - 1].end > SEQ_BREAK) { segs.push(cur); cur = []; }
+    cur.push(x);
+  }
+  if (cur.length) segs.push(cur);
+  return segs.map(seg => {
+    const flex = seg.map(x => isFlex(m, x.b)), host = seg.map(() => -1), hasFlex = new Set();
+    const near = i => [i - 1, i + 1].filter(j => j >= 0 && j < seg.length && !flex[j]);
+    const join = (i, j) => { host[i] = j; hasFlex.add(j); };
+    seg.forEach((x, i) => { if (flex[i]) { const j = near(i).find(j => flexFor(x.b.name, seg[j].b.name)); if (j != null) join(i, j); } });
+    seg.forEach((x, i) => { if (flex[i] && host[i] < 0 && near(i).length === 1) join(i, near(i)[0]); });
+    seg.forEach((x, i) => {
+      if (!flex[i] || host[i] >= 0 || near(i).length !== 2) return;
+      const [a, b] = near(i);
+      join(i, hasFlex.has(a) && !hasFlex.has(b) ? b : a);
+    });
+    return seg.map((x, i) => ({ ...x, host: flex[i] ? (host[i] >= 0 ? seg[host[i]].b : null) : x.b })).filter(x => x.host);
+  }).filter(r => r.length);
+}
+/* The longest gap in calendar days between two meetings of the same class block for group v, as a worst case: a
+   block students attend only some meetings of (block.limit) is skipped wherever that leaves the longest gap the
+   limit allows. The two weeks repeat, so the gap after a block's last meeting runs to its first meeting, and a block
+   that meets once is 14 days from itself. A class in some lanes of a split meets that day for the students who take
+   it. Flex blocks are left out: a joined flex is on the same day as its class. */
+function gapsFor(m, v) {
+  const meet = new Map(), add = (b, d, n = 1) => { if (!meet.has(b.id)) meet.set(b.id, []); for (let k = 0; k < n; k++) meet.get(b.id).push(d); };
+  const counts = b => !!b && isAcad(m, b) && !isFlex(m, b) && (!v || v.open.has(b.id));
+  m.days.forEach((day, d) => day.items.forEach(it => {
+    if (it.t === 'b') { const b = blockOf(m, it.blockId); if (counts(b)) add(b, d); return; }
+    const most = new Map();
+    lanesFor(it, v).forEach(l => { const c = new Map(); l.forEach(x => { const b = x.t === 'b' && blockOf(m, x.blockId); if (counts(b)) c.set(b.id, (c.get(b.id) || 0) + 1); }); c.forEach((n, id) => most.set(id, Math.max(most.get(id) || 0, n))); });
+    most.forEach((n, id) => add(blockOf(m, id), d, n));
+  }));
+  const out = [];
+  meet.forEach((D, id) => {
+    const b = blockOf(m, id), k = D.length, wk = i => D[i] < 7 ? 0 : 1;
+    const cnt = [D.filter(d => d < 7).length, D.filter(d => d >= 7).length];
+    // need: how many meetings a student attends, per week ([w0, w1]) or over two weeks ([all]).
+    const per = b.limit?.per === 'two' ? 'two' : 'week';
+    const need = !b.limit ? cnt : per === 'week' ? cnt.map(c => Math.min(c, b.limit.n)) : [Math.min(k, b.limit.n)];
+    let best = -1;
+    for (let i = 0; i < k; i++) for (let s = 1; s <= k; s++) {
+      const j = (i + s) % k, skip = new Set(); for (let t = 1; t < s; t++) skip.add((i + t) % k);
+      const avail = [0, 0], forced = [0, 0];
+      for (let x = 0; x < k; x++) if (!skip.has(x)) avail[wk(x)]++;
+      forced[wk(i)]++; if (j !== i) forced[wk(j)]++;
+      const ok = per === 'two' && b.limit ? avail[0] + avail[1] >= need[0] && forced[0] + forced[1] <= need[0]
+        : [0, 1].every(w => avail[w] >= need[w] && forced[w] <= need[w]);
+      if (ok) best = Math.max(best, D[j] - D[i] + (j <= i ? 14 : 0));
+    }
+    if (best >= 0) out.push({ name: b.name, days: best });
+  });
+  return out;
+}
+/* The Summary measures for a model, the worst any student has:
+   gap: longest gap in days, with the classes that have it; run: the longest run of consecutive classes, start to
+   end in minutes (n: its classes); seq: the most classes in a run; heavy: the most different classes on one day,
+   with the days that have it. tooMany: some day had too many lane combinations to check. */
+const sumCache = new WeakMap();
+function summaryStats(m) {
+  const key = JSON.stringify(m), hit = sumCache.get(m);
+  if (hit && hit.key === key) return hit.res;
+  const res = { gap: { days: 0, names: [] }, run: { span: 0, n: 0 }, seq: 0, heavy: { n: 0, days: [] }, tooMany: false };
+  const addName = (list, x) => { if (!list.includes(x)) list.push(x); };
+  sumViews(m).forEach(v => {
+    gapsFor(m, v).forEach(g => {
+      if (g.days > res.gap.days) res.gap = { days: g.days, names: [g.name] };
+      else if (g.days === res.gap.days) addName(res.gap.names, g.name);
+    });
+    m.days.forEach((_, d) => {
+      const paths = dayPaths(m, d, v);
+      if (!paths) { res.tooMany = true; return; }
+      paths.forEach(p => {
+        const runs = pathRuns(m, p);
+        runs.forEach(r => {
+          const n = r.filter(x => !isFlex(m, x.b)).length; // classes in the run; joined flex blocks don't add one
+          const span = r[r.length - 1].end - r[0].start;
+          if (span > res.run.span || span === res.run.span && n > res.run.n) res.run = { span, n };
+          res.seq = Math.max(res.seq, n);
+        });
+        const heavy = new Set(p.filter(x => isAcad(m, x.b) && !isFlex(m, x.b)).map(x => x.b.id)).size;
+        if (heavy > res.heavy.n) res.heavy = { n: heavy, days: [dayName(d)] };
+        else if (heavy && heavy === res.heavy.n) addName(res.heavy.days, dayName(d));
+      });
+    });
+  });
+  sumCache.set(m, { key, res });
+  return res;
+}
+
 /* Targets are judged on the lowest possible total. For a type (all class time) a lane without that type
    counts as 0, so a split can't hide a shortfall there. For a single block, only the lanes that contain it
    count, because lanes often hold alternatives ("F or Lunch" / "Lunch or G": each student takes one of F
@@ -1533,9 +1667,46 @@ function renderCompare(c) {
   if (S.cmpMode === 'summary') { renderCompareSummary(c, ms, pick); return; }
   renderCompareDetail(c, ms, pick);
 }
-// The short Compare view. What it shows is still to be decided; until then it says so.
+/* The short Compare view: class time (two-week total first, then each week) and the four worst-case Summary measures
+   (summaryStats), for all students. Differences compare each model with the first one picked. */
+const GAP_HELP = 'The most calendar days any student goes between two meetings of the same class. The two weeks repeat, so Week 2 runs on into Week 1. A class students attend only some meetings of is counted with the meetings skipped that leave the longest gap. Flex blocks are left out.';
+const SEQ_HELP = `Class blocks are consecutive when they are on the same day with no other kind of block between them and no more than ${SEQ_BREAK} minutes of passing. A flex block counts as part of the class it is next to.`;
+const LRUN_HELP = `The longest stretch of consecutive class blocks any student has, from the first one's start to the last one's end. ${SEQ_HELP}`;
+const MSEQ_HELP = `The most consecutive class blocks any student has. ${SEQ_HELP}`;
+const HEAVY_HELP = 'The most different classes any student has on one day. A flex block isn\'t a class of its own.';
 function renderCompareSummary(c, ms, pick) {
-  c.innerHTML = `<div class="cmp">${pick}<p class="note">The summary view is not set up yet. Use <b>Detailed</b> to see every total.</p></div>`;
+  const GR = ms.map(m => grpResults(m)), SM = ms.map(summaryStats);
+  const signed = (v, f) => v === 0 ? '±0' : `${v > 0 ? '+' : '−'}${f(Math.abs(v))}`;
+  // Class time can be a range: both ends are compared, and more is shown as better.
+  const rDelta = (r, i, get) => {
+    if (i === 0 || ms.length < 2) return '';
+    const base = get(0), dLo = r.lo - base.lo, dHi = r.hi - base.hi;
+    if (!dLo && !dHi) return '<span class="delta">same</span>';
+    const dir = dLo >= 0 && dHi >= 0 ? 'up' : dLo <= 0 && dHi <= 0 ? 'down' : '';
+    return `<span class="delta ${dir}">${dLo === dHi ? signed(dLo, fmt) : `${signed(dLo, fmt)} low, ${signed(dHi, fmt)} high`}</span>`;
+  };
+  // The worst-case measures are single numbers, and a bigger one isn't always worse, so they aren't colored.
+  const nDelta = (i, get, f) => i === 0 || ms.length < 2 ? '' : get(0) === get(i) ? '<span class="delta">same</span>' : `<span class="delta">${signed(get(i) - get(0), f)}</span>`;
+  const z = r => r || R();
+  const timeRow = (label, get) => `<tr><td class="stick">${label}</td>${ms.map((m, i) => `<td class="num">${fmtR(get(i))}${rDelta(get(i), i, get)}</td>`).join('')}</tr>`;
+  const row = (label, help, cell) => `<tr><td class="stick"><span class="help" title="${esc(help)}">${label}</span></td>${ms.map((m, i) => `<td class="num">${cell(SM[i], i)}</td>`).join('')}</tr>`;
+  const head = txt => `<tr><th class="stick" colspan="${ms.length + 1}" style="text-align:left">${txt}</th></tr>`;
+  const plural = (n, w) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
+  const which = list => list.length ? `<span class="delta">${esc(list.slice(0, 3).join(', '))}${list.length > 3 ? ` +${list.length - 3} more` : ''}</span>` : '';
+  const days = n => plural(n, 'day'), mins = n => fmtSpan(n), cls = n => `${num(n)} class${n === 1 ? '' : 'es'}`;
+  const acad = (w, i) => { const t = GR[i].all.t; return z(w == null ? t.all.acad : t.w[w].acad); };
+  c.innerHTML = `<div class="cmp">${pick}
+    <div class="tablewrap"><table class="lt"><thead><tr><th class="stick">${unitLabel() === 'min' ? 'Minutes' : 'Hours'}</th>${ms.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>
+      ${head('Class time')}
+      ${timeRow('Two-week total', i => acad(null, i))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
+      ${head('Worst case for any student')}
+      ${row('Longest Gap', GAP_HELP, (s, i) => s.gap.names.length ? `${days(s.gap.days)}${which(s.gap.names)}${nDelta(i, k => SM[k].gap.days, days)}` : '–')}
+      ${row('Longest Run', LRUN_HELP, (s, i) => s.run.n ? `${mins(s.run.span)}<span class="delta">${cls(s.run.n)}</span>${nDelta(i, k => SM[k].run.span, mins)}` : '–')}
+      ${row('Most in sequence', MSEQ_HELP, (s, i) => s.seq ? `${cls(s.seq)}${nDelta(i, k => SM[k].seq, cls)}` : '–')}
+      ${row('Heaviest day', HEAVY_HELP, (s, i) => s.heavy.n ? `${cls(s.heavy.n)}${which(s.heavy.days)}${nDelta(i, k => SM[k].heavy.n, cls)}` : '–')}
+    </tbody></table></div>
+    ${SM.some(s => s.tooMany) ? '<p class="note warnline">Some days have too many lane combinations to check, so the worst-case rows may be too low for those models.</p>' : ''}
+    <p class="note">For all students: each student is in one grade group and one lane of each split, and the worst case any of them has is shown.${ms.length > 1 ? ` Differences compare each model with ${esc(ms[0].name)}.` : ''} Hover over a measure's name for how it is counted.</p></div>`;
 }
 // The full Compare view: minis, then a table of every measure, with an optional row per student group.
 function renderCompareDetail(c, ms, pick) {

@@ -57,7 +57,26 @@ With nothing tagged, every group's totals equal the totals before groups existed
 
 - **Ledger and week headers:** these show All students.
 - **Groups tab:** a column for every group, over two weeks or one week, with **Export CSV…**.
-- **Compare:** **Student groups** checkboxes add a row per group under each measure. Groups are matched across models by name.
+- **Compare:** in the Detailed view, **Student groups** checkboxes add a row per group under each measure. Groups are matched across models by name.
+
+## Compare: Summary and Detailed
+
+The **Summary / Detailed** switch at the start of the Compare bar picks the view, and the browser remembers it. **Detailed** shows every total. **Summary** shows class time (the two-week total, then Week 1 and Week 2) and four worst-case measures for all students. Each student is one of the grade groups and is in one lane of each split, and the worst any of them has is shown:
+
+- **Longest Gap:** the most calendar days between two meetings of the same class. The two weeks repeat, so Week 2 runs on into Week 1, and a class that meets once is 14 days from itself. For a block students attend only some meetings of, the meetings are skipped in whatever way the limit allows that leaves the longest gap.
+- **Longest Run:** the longest stretch of consecutive class blocks, from the first one's start to the last one's end.
+- **Most in sequence:** the most consecutive class blocks.
+- **Heaviest day:** the most different classes on one day.
+
+Class blocks are consecutive when they're on the same day, no block of another kind that the student attends comes between them, and the passing between them is 10 minutes or less. (Detailed's longest run still uses its own rule, which a free stretch of 30 minutes or more ends.)
+
+A **flex block** is a class-time block with "Flex" in its name. It doesn't count as a class of its own; it joins a class block it is consecutive with:
+
+1. A flex named for a block next to it ("A Flex" or "Flex A" for Block A) joins that block.
+2. Otherwise, a flex next to only one class block joins it.
+3. Otherwise, a flex between two class blocks joins the earlier one, unless the earlier one already has a flex and the later one doesn't. Then it joins the later one.
+
+A flex next to no class block is ignored. A joined flex adds to a run's minutes, but not to its count of classes or to the day's classes.
 
 ## Blocks students attend only some of
 
