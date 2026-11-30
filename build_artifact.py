@@ -25,8 +25,7 @@ DIST = ROOT / 'dist'
 STARTERS = [
     ('Hotchkiss_Proposals/h-kiss-status-quo-model.json', "H'kiss Status Quo"),
     ('school-models/all-schools.json', 'Deerfield'),
-    ('Hotchkiss_Proposals/h-kiss-block-waterfall-60-min--model.json', "Fisher Block Waterfall (60-Min)"),
-    ('Hotchkiss_Proposals/h-kiss-block-waterfall-morning-flex--model.json', "Fisher Block Waterfall (Morning Flex)"),
+    ('Hotchkiss_Proposals/fisher-block-revised.json', 'Fisher Block Revised (80 min/7 block)'),
     ('Hotchkiss_Proposals/hyland-2-week.json', 'Hyland Two-Week'),
     ('Hotchkiss_Proposals/hyland-2-week.json', 'Hyland Two-Week (Sat Classes)'),
     ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Block Revised (Sat Classes)'),
