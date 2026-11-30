@@ -919,6 +919,8 @@ const S = {
   compare: Array.isArray(saved?.compare) ? saved.compare.filter(x => typeof x === 'string') : [], sel: null, gPeriod: 'all',
   // Which student groups Compare shows: 'all' (All students) or 'g:' plus a group's name in lower case.
   cmpGroups: Array.isArray(saved?.cmpGroups) ? saved.cmpGroups.filter(x => typeof x === 'string').slice(0, 50) : ['all'],
+  // Which Compare view shows: 'summary' (short) or 'detail' (every measure). Remembered in this browser.
+  cmpMode: saved?.cmpMode === 'summary' ? 'summary' : 'detail',
   fold: cleanFold(saved?.fold),
 };
 S.models.forEach((m, i) => normalizeModel(m, S.models.slice(0, i).map(x => x.name)));
@@ -930,7 +932,7 @@ let undoStack = [], redoStack = [], saveFailed = false;
 function persist() {
   // A column that only opened to show a selection is saved as folded, the way the person left it.
   const fold = { ...S.fold, right: S.fold.right || rightAuto };
-  const ok = store.save({ models: S.models, activeId: S.activeId, unit: S.unit, zoom: S.zoom, compare: S.compare, cmpGroups: S.cmpGroups, fold });
+  const ok = store.save({ models: S.models, activeId: S.activeId, unit: S.unit, zoom: S.zoom, compare: S.compare, cmpGroups: S.cmpGroups, cmpMode: S.cmpMode, fold });
   if (!ok && !saveFailed) { saveFailed = true; toast('This browser is not saving changes. Use Export to keep your work.'); }
 }
 /* Two tabs used to overwrite each other: each saved its own full copy, so the last one to save erased the
@@ -1519,11 +1521,24 @@ function miniHTML(m, lo, hi) {
   const labs = DAYS.map(d => `<span>${d[0]}</span>`).join('');
   return `<div class="strip">${wk(0)}<span></span>${wk(1)}</div><div class="striplabs">${labs}<span></span>${labs}</div>`;
 }
+/* Compare has two views, picked with the Summary / Detailed switch: Summary is a short overview (its contents are
+   still to be decided), Detailed is the full table. Both share the model checkboxes and the units. */
 function renderCompare(c) {
   const ms = S.compare.map(id => S.models.find(m => m.id === id)).filter(Boolean);
-  const pick = `<div class="pickrow"><strong>Compare:</strong>${S.models.map(m => `<label><input type="checkbox" id="cmp-${esc(m.id)}" data-f="cmp" data-m="${esc(m.id)}"${S.compare.includes(m.id) ? ' checked' : ''}>${esc(m.name)}</label>`).join('')}
+  const modeBtn = (k, label) => `<button data-act="cmpMode" data-c="${k}" aria-selected="${S.cmpMode === k}" style="padding:1px 10px">${label}</button>`;
+  const pick = `<div class="pickrow"><div class="tabs" role="group" aria-label="Compare view" style="font-size:12px">${modeBtn('summary', 'Summary')}${modeBtn('detail', 'Detailed')}</div>
+    <strong>Compare:</strong>${S.models.map(m => `<label><input type="checkbox" id="cmp-${esc(m.id)}" data-f="cmp" data-m="${esc(m.id)}"${S.compare.includes(m.id) ? ' checked' : ''}>${esc(m.name)}</label>`).join('')}
     <div class="tabs" style="margin-left:auto;font-size:12px"><button data-act="unit" data-u="min" aria-selected="${S.unit === 'min'}" style="padding:1px 8px">min</button><button data-act="unit" data-u="hrs" aria-selected="${S.unit === 'hrs'}" style="padding:1px 8px">h:mm</button></div></div>`;
   if (!ms.length) { c.innerHTML = `<div class="cmp">${pick}<p class="note">Select at least one model to see its totals.</p></div>`; return; }
+  if (S.cmpMode === 'summary') { renderCompareSummary(c, ms, pick); return; }
+  renderCompareDetail(c, ms, pick);
+}
+// The short Compare view. What it shows is still to be decided; until then it says so.
+function renderCompareSummary(c, ms, pick) {
+  c.innerHTML = `<div class="cmp">${pick}<p class="note">The summary view is not set up yet. Use <b>Detailed</b> to see every total.</p></div>`;
+}
+// The full Compare view: minis, then a table of every measure, with an optional row per student group.
+function renderCompareDetail(c, ms, pick) {
   /* Student groups are matched across models by name; 'all' is All students. With only All students picked, the
      table is one row per measure. With groups picked, each measure gets a row per group. */
   const GR = ms.map(m => grpResults(m));
@@ -1742,6 +1757,7 @@ function setBlockCount(n) {
 const actions = {
   view(el) { S.view = el.dataset.v; S.sel = null; render(); },
   unit(el) { S.unit = el.dataset.u; persist(); render(); },
+  cmpMode(el) { S.cmpMode = el.dataset.c === 'summary' ? 'summary' : 'detail'; persist(); render(); },
   gPeriod(el) { const p = el.dataset.p; S.gPeriod = p === 'all' ? 'all' : +p; render(); },
   groupsCSV() { exportDlg('groups'); },
   undo() { restore(undoStack, redoStack); },
