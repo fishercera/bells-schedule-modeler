@@ -3,8 +3,8 @@
  "version": 4,
  "models": [
   {
-   "id": "xyplnqlg8",
-   "name": "Fisher Block Revised (80 min/7 block)",
+   "id": "x2e84lx3t",
+   "name": "Fisher Block Revised v2 (80 min/7 block)",
    "passing": 5,
    "defaultStart": 480,
    "classTarget": null,
@@ -24,7 +24,7 @@
      "note": ""
     },
     {
-     "id": "xhyocuckl",
+     "id": "xo9piiuie",
      "name": "Break",
      "len": 10,
      "academic": false,
@@ -38,7 +38,7 @@
      "note": ""
     },
     {
-     "id": "xcowm290r",
+     "id": "x0nu4r2jh",
      "name": "Co-curricular",
      "len": 120,
      "academic": false,
@@ -47,34 +47,34 @@
    ],
    "groups": [
     {
-     "id": "x8eo734tl",
+     "id": "xccj1kcq0",
      "name": "Prep",
      "grade": true
     },
     {
-     "id": "xe6ya17g1",
+     "id": "xprvmnff2",
      "name": "LM",
      "grade": true
     },
     {
-     "id": "xzargik8f",
+     "id": "xw2dr27tu",
      "name": "UM",
      "grade": true
     },
     {
-     "id": "xrzkfqa1e",
+     "id": "xe2o6axwx",
      "name": "Senior",
      "grade": true
     },
     {
-     "id": "xp57kxd04",
+     "id": "x3ek3nve0",
      "name": "Faculty",
      "grade": false
     }
    ],
    "blocks": [
     {
-     "id": "xolxx84an",
+     "id": "x0mpz74iv",
      "name": "Block 1",
      "cat": "class",
      "len": 80,
@@ -85,7 +85,7 @@
      "limit": null
     },
     {
-     "id": "xl4a0aewa",
+     "id": "xbct0tmwj",
      "name": "Faculty Meeting",
      "cat": "other",
      "len": 45,
@@ -93,12 +93,12 @@
      "target": null,
      "note": "",
      "groups": [
-      "xp57kxd04"
+      "x3ek3nve0"
      ],
      "limit": null
     },
     {
-     "id": "xzz6gtj5d",
+     "id": "xqwixa0gt",
      "name": "Block 2",
      "cat": "class",
      "len": 80,
@@ -109,7 +109,7 @@
      "limit": null
     },
     {
-     "id": "xkl4jxblh",
+     "id": "xmw0ga4zf",
      "name": "Block 3",
      "cat": "class",
      "len": 80,
@@ -120,7 +120,7 @@
      "limit": null
     },
     {
-     "id": "xhrsyqrg9",
+     "id": "x3xlf4nho",
      "name": "Flex",
      "cat": "class",
      "len": 20,
@@ -131,7 +131,7 @@
      "limit": null
     },
     {
-     "id": "xx6k1nika",
+     "id": "xh7bqv0fw",
      "name": "Block 4",
      "cat": "class",
      "len": 80,
@@ -142,7 +142,7 @@
      "limit": null
     },
     {
-     "id": "xno9jp7qw",
+     "id": "xitt2138p",
      "name": "Ad Hoc Meeting Block",
      "cat": "other",
      "len": 45,
@@ -153,7 +153,7 @@
      "limit": null
     },
     {
-     "id": "xevvy0abg",
+     "id": "xx77i7o0l",
      "name": "Block 5",
      "cat": "class",
      "len": 80,
@@ -164,7 +164,7 @@
      "limit": null
     },
     {
-     "id": "x8colwl0d",
+     "id": "xz07r7gz1",
      "name": "Lunch",
      "cat": "lunch",
      "len": 45,
@@ -175,7 +175,7 @@
      "limit": null
     },
     {
-     "id": "xzzd6uu6c",
+     "id": "x9uuzf05j",
      "name": "Block 6",
      "cat": "class",
      "len": 80,
@@ -186,7 +186,7 @@
      "limit": null
     },
     {
-     "id": "xtv4mjalk",
+     "id": "x6rt47xvy",
      "name": "All School",
      "cat": "other",
      "len": 40,
@@ -197,7 +197,7 @@
      "limit": null
     },
     {
-     "id": "x8sq06a7o",
+     "id": "x0eajuus9",
      "name": "Department Meetings",
      "cat": "other",
      "len": 45,
@@ -205,12 +205,12 @@
      "target": null,
      "note": "",
      "groups": [
-      "xp57kxd04"
+      "x3ek3nve0"
      ],
      "limit": null
     },
     {
-     "id": "xgfmez4ab",
+     "id": "xmzlbsfnf",
      "name": "Advisory",
      "cat": "other",
      "len": 45,
@@ -221,7 +221,7 @@
      "limit": null
     },
     {
-     "id": "x6nw4ifmc",
+     "id": "xkoo20siw",
      "name": "Class Meeting (Sr)",
      "cat": "other",
      "len": 45,
@@ -229,12 +229,12 @@
      "target": null,
      "note": "",
      "groups": [
-      "xrzkfqa1e"
+      "xe2o6axwx"
      ],
      "limit": null
     },
     {
-     "id": "x0onu9ahy",
+     "id": "xk8wc0a9e",
      "name": "Class Meeting (UM)",
      "cat": "other",
      "len": 45,
@@ -242,12 +242,12 @@
      "target": null,
      "note": "",
      "groups": [
-      "xzargik8f"
+      "xw2dr27tu"
      ],
      "limit": null
     },
     {
-     "id": "xk4mhhxl6",
+     "id": "xe31s5f7s",
      "name": "Class Meeting (Prep)",
      "cat": "other",
      "len": 45,
@@ -255,12 +255,12 @@
      "target": null,
      "note": "",
      "groups": [
-      "x8eo734tl"
+      "xccj1kcq0"
      ],
      "limit": null
     },
     {
-     "id": "xmol2fqm7",
+     "id": "xahqlx4yv",
      "name": "Class Meeting (LM)",
      "cat": "other",
      "len": 45,
@@ -268,12 +268,12 @@
      "target": null,
      "note": "",
      "groups": [
-      "xe6ya17g1"
+      "xprvmnff2"
      ],
      "limit": null
     },
     {
-     "id": "xlo8itjnf",
+     "id": "xxnadn5oa",
      "name": "Chapel/Class Meeting",
      "cat": "other",
      "len": 40,
@@ -284,7 +284,7 @@
      "limit": null
     },
     {
-     "id": "xs0j5wf4r",
+     "id": "xjyury0u9",
      "name": "Community Address Block",
      "cat": "other",
      "len": 45,
@@ -295,9 +295,9 @@
      "limit": null
     },
     {
-     "id": "x3qyic5nb",
+     "id": "x9y22sl93",
      "name": "Co-curricular",
-     "cat": "xcowm290r",
+     "cat": "x0nu4r2jh",
      "len": 120,
      "hue": 52,
      "target": null,
@@ -306,7 +306,7 @@
      "limit": null
     },
     {
-     "id": "xx9nkxgy8",
+     "id": "xud7atk9v",
      "name": "Block 7",
      "cat": "class",
      "len": 80,
@@ -317,7 +317,7 @@
      "limit": null
     },
     {
-     "id": "xv9yli2gp",
+     "id": "xmxiw3wjb",
      "name": "Place-Based Learning",
      "cat": "other",
      "len": 45,
@@ -328,7 +328,7 @@
      "limit": null
     },
     {
-     "id": "xpw2xyk9l",
+     "id": "xilprdqqx",
      "name": "H Block",
      "cat": "other",
      "len": 80,
@@ -339,9 +339,9 @@
      "limit": null
     },
     {
-     "id": "xi1odnzux",
+     "id": "xtvjdv9uk",
      "name": "Break",
-     "cat": "xhyocuckl",
+     "cat": "xo9piiuie",
      "len": 10,
      "hue": 130,
      "target": null,
@@ -350,7 +350,7 @@
      "limit": null
     },
     {
-     "id": "xbi40ji7f",
+     "id": "xid59hf4c",
      "name": "Advisory Flex",
      "cat": "other",
      "len": 20,
@@ -361,7 +361,7 @@
      "limit": null
     },
     {
-     "id": "xftoriu9n",
+     "id": "x1sd5by6r",
      "name": "Community Time",
      "cat": "other",
      "len": 45,
@@ -381,66 +381,66 @@
      "start": 510,
      "items": [
       {
-       "id": "xd8xm4eux",
+       "id": "x97yozwlg",
        "t": "b",
-       "blockId": "xhrsyqrg9",
+       "blockId": "x3xlf4nho",
        "dur": 10,
        "gap": null
       },
       {
-       "id": "xd294j56g",
+       "id": "x1i05fk7p",
        "t": "b",
-       "blockId": "xolxx84an",
+       "blockId": "x0mpz74iv",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "xpx1ttecu",
+       "id": "xi7vn2wdl",
        "t": "b",
-       "blockId": "xi1odnzux",
+       "blockId": "xtvjdv9uk",
        "dur": 20,
        "gap": 0
       },
       {
-       "id": "x4bjh6bcg",
+       "id": "xzqxqd976",
        "t": "b",
-       "blockId": "xzz6gtj5d",
+       "blockId": "xqwixa0gt",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "x0222wx8j",
+       "id": "xv9c26tgl",
        "t": "s",
        "gap": 0,
        "lanes": [
         [
          {
-          "id": "xskepg69b",
+          "id": "xomv55tiv",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": null
          },
          {
-          "id": "x2dbz8zsl",
+          "id": "xqjzgxlst",
           "t": "b",
-          "blockId": "xkl4jxblh",
+          "blockId": "xmw0ga4zf",
           "dur": null,
           "gap": 0
          }
         ],
         [
          {
-          "id": "xykv97h0z",
+          "id": "x0m3dtbdz",
           "t": "b",
-          "blockId": "xkl4jxblh",
+          "blockId": "xmw0ga4zf",
           "dur": null,
           "gap": null
          },
          {
-          "id": "xk903i81h",
+          "id": "xhrswjyea",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": 0
          }
@@ -448,16 +448,16 @@
        ]
       },
       {
-       "id": "x1vw86qpv",
+       "id": "xoiomv1id",
        "t": "b",
-       "blockId": "xx6k1nika",
+       "blockId": "xh7bqv0fw",
        "dur": null,
        "gap": null
       },
       {
-       "id": "xcrhnd5hg",
+       "id": "x5gefwdq1",
        "t": "b",
-       "blockId": "x3qyic5nb",
+       "blockId": "x9y22sl93",
        "dur": null,
        "gap": 15
       }
@@ -467,66 +467,66 @@
      "start": 510,
      "items": [
       {
-       "id": "x2vjgqmq4",
+       "id": "xmrqn9bl2",
        "t": "b",
-       "blockId": "xhrsyqrg9",
+       "blockId": "x3xlf4nho",
        "dur": 10,
        "gap": null
       },
       {
-       "id": "x004qc6jn",
+       "id": "xobohculn",
        "t": "b",
-       "blockId": "xevvy0abg",
+       "blockId": "xx77i7o0l",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "xnfhnzoqg",
+       "id": "x5k16zpth",
        "t": "b",
-       "blockId": "xi1odnzux",
+       "blockId": "xtvjdv9uk",
        "dur": 20,
        "gap": 0
       },
       {
-       "id": "x8mm23690",
+       "id": "x8ed6h3z2",
        "t": "b",
-       "blockId": "xzzd6uu6c",
+       "blockId": "x9uuzf05j",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "x8e1jmlfz",
+       "id": "xdg62bkya",
        "t": "s",
        "gap": 0,
        "lanes": [
         [
          {
-          "id": "xyq0p3pwv",
+          "id": "x1dn28nns",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": null
          },
          {
-          "id": "xkgcu99sg",
+          "id": "x9jtlz8fl",
           "t": "b",
-          "blockId": "xx9nkxgy8",
+          "blockId": "xud7atk9v",
           "dur": null,
           "gap": 0
          }
         ],
         [
          {
-          "id": "xklrvygib",
+          "id": "xmgjqm03g",
           "t": "b",
-          "blockId": "xx9nkxgy8",
+          "blockId": "xud7atk9v",
           "dur": null,
           "gap": null
          },
          {
-          "id": "xqfcnp424",
+          "id": "xcgy94ai0",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": 0
          }
@@ -534,70 +534,78 @@
        ]
       },
       {
-       "id": "xcbd3gruz",
+       "id": "xwx42aiga",
        "t": "b",
-       "blockId": "xl4a0aewa",
+       "blockId": "x1sd5by6r",
        "dur": null,
-       "gap": null
+       "gap": null,
+       "note": "For one-on-one meetings (advisory, office hours, extra help) and standing small-groups. Can be canceled or split for community address time as needed."
       },
       {
-       "id": "x3437vrce",
+       "id": "xj56nhrf1",
        "t": "b",
-       "blockId": "xlo8itjnf",
+       "blockId": "xxnadn5oa",
        "dur": 30,
        "gap": null
       },
       {
-       "id": "xob9fdvuz",
+       "id": "xj9zrdvpn",
        "t": "b",
-       "blockId": "x3qyic5nb",
+       "blockId": "x9y22sl93",
        "dur": null,
        "gap": 15
       }
      ]
     },
     {
-     "start": 510,
+     "start": 480,
      "items": [
       {
-       "id": "xy3gv6oih",
+       "id": "x7b7k4s5c",
        "t": "b",
-       "blockId": "xkl4jxblh",
+       "blockId": "xbct0tmwj",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xgoogihfn",
+       "t": "b",
+       "blockId": "xmw0ga4zf",
        "dur": 40,
        "gap": null
       },
       {
-       "id": "xcfwb9rmg",
+       "id": "x2ygrahar",
        "t": "b",
-       "blockId": "xzz6gtj5d",
+       "blockId": "xqwixa0gt",
        "dur": 40,
        "gap": null
       },
       {
-       "id": "xoq7k9vmt",
+       "id": "xwlin1chh",
        "t": "b",
-       "blockId": "xolxx84an",
+       "blockId": "x0mpz74iv",
        "dur": 40,
        "gap": null
       },
       {
-       "id": "xyakt1o6b",
+       "id": "xm298q0po",
        "t": "b",
-       "blockId": "xgfmez4ab",
+       "blockId": "xmzlbsfnf",
        "dur": 20,
        "gap": null
       },
       {
-       "id": "x7voi37as",
+       "id": "xdglvzm3a",
        "t": "b",
-       "blockId": "xbi40ji7f",
+       "blockId": "xid59hf4c",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "xncs3ysd9",
+       "id": "xccpvw2dx",
        "t": "b",
-       "blockId": "x8colwl0d",
+       "blockId": "xz07r7gz1",
        "dur": 70,
        "gap": 0
       }
@@ -607,67 +615,67 @@
      "start": 510,
      "items": [
       {
-       "id": "xuzoygxkh",
+       "id": "x37fuwhvz",
        "t": "b",
-       "blockId": "xhrsyqrg9",
+       "blockId": "x3xlf4nho",
        "dur": 10,
        "gap": null
       },
       {
-       "id": "xlc9mv9lw",
+       "id": "xtkgl7swr",
        "t": "b",
-       "blockId": "xx6k1nika",
+       "blockId": "xh7bqv0fw",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "x7gmf9mgn",
+       "id": "xjl65e0ov",
        "t": "b",
-       "blockId": "xi1odnzux",
+       "blockId": "xtvjdv9uk",
        "dur": 20,
        "gap": 0
       },
       {
-       "id": "xe8brwez5",
+       "id": "xf2ecngg0",
        "t": "b",
-       "blockId": "xkl4jxblh",
+       "blockId": "xmw0ga4zf",
        "dur": null,
        "gap": 0,
        "note": "The sequence of blocks 1-6 breaks on Thursday to spread morning flex blocks more evenly."
       },
       {
-       "id": "x5ha4t8vy",
+       "id": "xbuy8s13d",
        "t": "s",
        "gap": 0,
        "lanes": [
         [
          {
-          "id": "xuk5i8zsx",
+          "id": "xurzu1dyx",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": null
          },
          {
-          "id": "xiqo51co9",
+          "id": "xi16zlp3l",
           "t": "b",
-          "blockId": "xzz6gtj5d",
+          "blockId": "xqwixa0gt",
           "dur": null,
           "gap": 0
          }
         ],
         [
          {
-          "id": "xehhnydt9",
+          "id": "xe2pd6bk9",
           "t": "b",
-          "blockId": "xzz6gtj5d",
+          "blockId": "xqwixa0gt",
           "dur": null,
           "gap": null
          },
          {
-          "id": "x4h57cz4u",
+          "id": "x5zc7blgc",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": 0
          }
@@ -675,16 +683,16 @@
        ]
       },
       {
-       "id": "xl8s4zffx",
+       "id": "xxac9myqt",
        "t": "b",
-       "blockId": "xolxx84an",
+       "blockId": "x0mpz74iv",
        "dur": null,
        "gap": null
       },
       {
-       "id": "xmj15xma0",
+       "id": "x3mefej1o",
        "t": "b",
-       "blockId": "x3qyic5nb",
+       "blockId": "x9y22sl93",
        "dur": null,
        "gap": 20
       }
@@ -694,66 +702,66 @@
      "start": 510,
      "items": [
       {
-       "id": "x3axifmlh",
+       "id": "x8ud7pnsa",
        "t": "b",
-       "blockId": "xhrsyqrg9",
+       "blockId": "x3xlf4nho",
        "dur": 10,
        "gap": null
       },
       {
-       "id": "xhb5rx8mc",
+       "id": "x6sb6obah",
        "t": "b",
-       "blockId": "xx9nkxgy8",
+       "blockId": "xud7atk9v",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "xq0oj9qwa",
+       "id": "x7exc3s3y",
        "t": "b",
-       "blockId": "xi1odnzux",
+       "blockId": "xtvjdv9uk",
        "dur": 20,
        "gap": 0
       },
       {
-       "id": "x7sgypggq",
+       "id": "xbar9ryh4",
        "t": "b",
-       "blockId": "xzzd6uu6c",
+       "blockId": "x9uuzf05j",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "xjor70dn8",
+       "id": "x1sq9sdur",
        "t": "s",
        "gap": 0,
        "lanes": [
         [
          {
-          "id": "xyv4bfden",
+          "id": "x2uvffjl2",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": null
          },
          {
-          "id": "xsuxb4pmq",
+          "id": "xtkrnil8w",
           "t": "b",
-          "blockId": "xevvy0abg",
+          "blockId": "xx77i7o0l",
           "dur": null,
           "gap": 0
          }
         ],
         [
          {
-          "id": "xdao1uhbm",
+          "id": "x2j45uqdd",
           "t": "b",
-          "blockId": "xevvy0abg",
+          "blockId": "xx77i7o0l",
           "dur": null,
           "gap": null
          },
          {
-          "id": "x2ju7m77b",
+          "id": "xte7qnvcb",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": 0
          }
@@ -761,23 +769,23 @@
        ]
       },
       {
-       "id": "xymf3u7kk",
+       "id": "x6nu2xkuw",
        "t": "b",
-       "blockId": "x8sq06a7o",
+       "blockId": "x0eajuus9",
        "dur": null,
        "gap": null
       },
       {
-       "id": "xgb8hkoxr",
+       "id": "xebeajho1",
        "t": "b",
-       "blockId": "xlo8itjnf",
+       "blockId": "xxnadn5oa",
        "dur": 30,
        "gap": null
       },
       {
-       "id": "xaaimpqrc",
+       "id": "xz1qh69hv",
        "t": "b",
-       "blockId": "x3qyic5nb",
+       "blockId": "x9y22sl93",
        "dur": null,
        "gap": 20
       }
@@ -787,15 +795,15 @@
      "start": 540,
      "items": [
       {
-       "id": "xhkkon6w8",
+       "id": "xc04iv8ux",
        "t": "s",
        "gap": null,
        "lanes": [
         [
          {
-          "id": "x0vdyi1lo",
+          "id": "xqsz7ifxy",
           "t": "b",
-          "blockId": "xs0j5wf4r",
+          "blockId": "xjyury0u9",
           "dur": 200,
           "gap": null,
           "note": "All-school speakers and events that are currently held as long all-schools are moved to this slot. Theater performances, dorm Olympics, and other community-wide events can be held here."
@@ -803,9 +811,9 @@
         ],
         [
          {
-          "id": "xhaty1qq9",
+          "id": "xz6019oaq",
           "t": "b",
-          "blockId": "xv9yli2gp",
+          "blockId": "xmxiw3wjb",
           "dur": 160,
           "gap": null,
           "note": "A class may use this slot for place-based learning activities that do not fit into an 80-minute block, e.g., traveling to the farm or lake to take samples, with the approval of whomever is in charge of the community address block and provided that they give up an equivalent amount of time that week. The class must plan around excused absences for sports departures."
@@ -824,66 +832,66 @@
      "start": 510,
      "items": [
       {
-       "id": "xf3t40qac",
+       "id": "xyvbu446t",
        "t": "b",
-       "blockId": "xhrsyqrg9",
+       "blockId": "x3xlf4nho",
        "dur": 10,
        "gap": null
       },
       {
-       "id": "xf7f4ej2t",
+       "id": "xhfy5ut3q",
        "t": "b",
-       "blockId": "xzz6gtj5d",
+       "blockId": "xqwixa0gt",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "xlb3m97rw",
+       "id": "xljunkyhr",
        "t": "b",
-       "blockId": "xi1odnzux",
+       "blockId": "xtvjdv9uk",
        "dur": 15,
        "gap": 0
       },
       {
-       "id": "xmql4vf79",
+       "id": "xyyftqyyy",
        "t": "b",
-       "blockId": "xolxx84an",
+       "blockId": "x0mpz74iv",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "x513t4e81",
+       "id": "xtyiwiw0y",
        "t": "s",
        "gap": 0,
        "lanes": [
         [
          {
-          "id": "xbafccnu4",
+          "id": "xvvqxuxoc",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": null
          },
          {
-          "id": "x59ib0eea",
+          "id": "x4eda8kio",
           "t": "b",
-          "blockId": "xkl4jxblh",
+          "blockId": "xmw0ga4zf",
           "dur": null,
           "gap": 0
          }
         ],
         [
          {
-          "id": "xah4pein4",
+          "id": "xncjgbvae",
           "t": "b",
-          "blockId": "xkl4jxblh",
+          "blockId": "xmw0ga4zf",
           "dur": null,
           "gap": null
          },
          {
-          "id": "x5f4hhlar",
+          "id": "xsr5x9fr7",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": 0
          }
@@ -891,16 +899,16 @@
        ]
       },
       {
-       "id": "xyvawsmbb",
+       "id": "xvbivgra8",
        "t": "b",
-       "blockId": "xx6k1nika",
+       "blockId": "xh7bqv0fw",
        "dur": null,
        "gap": null
       },
       {
-       "id": "xnoy4vaax",
+       "id": "x8iljobqd",
        "t": "b",
-       "blockId": "x3qyic5nb",
+       "blockId": "x9y22sl93",
        "dur": null,
        "gap": 15
       }
@@ -910,66 +918,66 @@
      "start": 510,
      "items": [
       {
-       "id": "x30gz1gsm",
+       "id": "x7kmib0el",
        "t": "b",
-       "blockId": "xhrsyqrg9",
+       "blockId": "x3xlf4nho",
        "dur": 10,
        "gap": null
       },
       {
-       "id": "xf2elkyw3",
+       "id": "xj86e5w5b",
        "t": "b",
-       "blockId": "xzzd6uu6c",
+       "blockId": "x9uuzf05j",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "xdimv84ps",
+       "id": "xbgzozx77",
        "t": "b",
-       "blockId": "xi1odnzux",
+       "blockId": "xtvjdv9uk",
        "dur": 15,
        "gap": 0
       },
       {
-       "id": "xvlp0d7i6",
+       "id": "xplnn8gym",
        "t": "b",
-       "blockId": "xevvy0abg",
+       "blockId": "xx77i7o0l",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "xgoms906e",
+       "id": "x77hw16km",
        "t": "s",
        "gap": 0,
        "lanes": [
         [
          {
-          "id": "xfzca58qg",
+          "id": "xuuki5jye",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": null
          },
          {
-          "id": "xnupp06da",
+          "id": "xa1gknp69",
           "t": "b",
-          "blockId": "xx9nkxgy8",
+          "blockId": "xud7atk9v",
           "dur": null,
           "gap": 0
          }
         ],
         [
          {
-          "id": "xe25d5u4f",
+          "id": "xefo5gzcr",
           "t": "b",
-          "blockId": "xx9nkxgy8",
+          "blockId": "xud7atk9v",
           "dur": null,
           "gap": null
          },
          {
-          "id": "xqgeez77f",
+          "id": "xm2tlf8rq",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": 0
          }
@@ -977,71 +985,71 @@
        ]
       },
       {
-       "id": "xvzqua8of",
+       "id": "x38xayitu",
        "t": "b",
-       "blockId": "xl4a0aewa",
-       "dur": null,
-       "gap": null
-      },
-      {
-       "id": "xva7tzudb",
-       "t": "b",
-       "blockId": "xftoriu9n",
-       "dur": 30,
+       "blockId": "x1sd5by6r",
+       "dur": 80,
        "gap": null,
-       "note": "For one-on-one meetings (advisory, office hours, extra help). Can be canceled for longer faculty meetings, and faculty meetings can be canceled for longer community time."
+       "note": "For one-on-one meetings (advisory, office hours, extra help) and standing small-groups. Can be canceled or split for community address time as needed."
       },
       {
-       "id": "xxq64wyrf",
+       "id": "x2dtqcarj",
        "t": "b",
-       "blockId": "x3qyic5nb",
+       "blockId": "x9y22sl93",
        "dur": null,
        "gap": 15
       }
      ]
     },
     {
-     "start": 510,
+     "start": 480,
      "items": [
       {
-       "id": "xiau5nity",
+       "id": "x6e0wt4np",
        "t": "b",
-       "blockId": "xx6k1nika",
+       "blockId": "xbct0tmwj",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xmn2c3f3s",
+       "t": "b",
+       "blockId": "xh7bqv0fw",
        "dur": 40,
        "gap": null
       },
       {
-       "id": "xxhltmq4u",
+       "id": "x4i5mo4zo",
        "t": "b",
-       "blockId": "xevvy0abg",
+       "blockId": "xx77i7o0l",
        "dur": 40,
        "gap": null
       },
       {
-       "id": "xqulhtz5q",
+       "id": "xmjpnsdyb",
        "t": "b",
-       "blockId": "xgfmez4ab",
+       "blockId": "x9uuzf05j",
+       "dur": 40,
+       "gap": null
+      },
+      {
+       "id": "x1cwv062j",
+       "t": "b",
+       "blockId": "xmzlbsfnf",
        "dur": 20,
        "gap": null
       },
       {
-       "id": "xd33mp28h",
+       "id": "xspfjlrcz",
        "t": "b",
-       "blockId": "xzzd6uu6c",
+       "blockId": "xud7atk9v",
        "dur": 40,
        "gap": null
       },
       {
-       "id": "xw4e26rlw",
+       "id": "xneaatsxo",
        "t": "b",
-       "blockId": "xx9nkxgy8",
-       "dur": 40,
-       "gap": null
-      },
-      {
-       "id": "xicudnjh4",
-       "t": "b",
-       "blockId": "x8colwl0d",
+       "blockId": "xz07r7gz1",
        "dur": 70,
        "gap": 0
       }
@@ -1051,66 +1059,66 @@
      "start": 510,
      "items": [
       {
-       "id": "x6avj0kv8",
+       "id": "x0l8hhdrp",
        "t": "b",
-       "blockId": "xhrsyqrg9",
+       "blockId": "x3xlf4nho",
        "dur": 10,
        "gap": null
       },
       {
-       "id": "xvmw7ei9s",
+       "id": "x78qzar1g",
        "t": "b",
-       "blockId": "xkl4jxblh",
+       "blockId": "xmw0ga4zf",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "xurljsq2g",
+       "id": "xw5775is8",
        "t": "b",
-       "blockId": "xi1odnzux",
+       "blockId": "xtvjdv9uk",
        "dur": 15,
        "gap": 0
       },
       {
-       "id": "xzhd05jlf",
+       "id": "xghum7o5y",
        "t": "b",
-       "blockId": "xx6k1nika",
+       "blockId": "xh7bqv0fw",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "xt825fr1y",
+       "id": "xjss0tx0v",
        "t": "s",
        "gap": 0,
        "lanes": [
         [
          {
-          "id": "x6vh2me66",
+          "id": "xir8xxxoq",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": null
          },
          {
-          "id": "xoyrjyq91",
+          "id": "x9yw6q46u",
           "t": "b",
-          "blockId": "xzz6gtj5d",
+          "blockId": "xqwixa0gt",
           "dur": null,
           "gap": 0
          }
         ],
         [
          {
-          "id": "xz4a2alz7",
+          "id": "x765335wr",
           "t": "b",
-          "blockId": "xzz6gtj5d",
+          "blockId": "xqwixa0gt",
           "dur": null,
           "gap": null
          },
          {
-          "id": "x5cn8wj4a",
+          "id": "xgpch4524",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": 0
          }
@@ -1118,16 +1126,16 @@
        ]
       },
       {
-       "id": "xd50f5nex",
+       "id": "xdugpyw5m",
        "t": "b",
-       "blockId": "xolxx84an",
+       "blockId": "x0mpz74iv",
        "dur": null,
        "gap": null
       },
       {
-       "id": "xrb3f0ufn",
+       "id": "xjpn3wcpp",
        "t": "b",
-       "blockId": "x3qyic5nb",
+       "blockId": "x9y22sl93",
        "dur": null,
        "gap": 20
       }
@@ -1137,66 +1145,66 @@
      "start": 510,
      "items": [
       {
-       "id": "x70so9b24",
+       "id": "xf1w2awkt",
        "t": "b",
-       "blockId": "xhrsyqrg9",
+       "blockId": "x3xlf4nho",
        "dur": 10,
        "gap": null
       },
       {
-       "id": "xenze9civ",
+       "id": "xtfuzkg0f",
        "t": "b",
-       "blockId": "xx9nkxgy8",
+       "blockId": "xud7atk9v",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "xw1u1cilh",
+       "id": "xd7mlttbo",
        "t": "b",
-       "blockId": "xi1odnzux",
+       "blockId": "xtvjdv9uk",
        "dur": 15,
        "gap": 0
       },
       {
-       "id": "xyn6wledk",
+       "id": "xm93ipqua",
        "t": "b",
-       "blockId": "xzzd6uu6c",
+       "blockId": "x9uuzf05j",
        "dur": null,
        "gap": 0
       },
       {
-       "id": "x8all71tr",
+       "id": "x7c6l2o4i",
        "t": "s",
        "gap": 0,
        "lanes": [
         [
          {
-          "id": "x38ijpkmi",
+          "id": "x21fjey07",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": null
          },
          {
-          "id": "x8ar0ajkn",
+          "id": "x1n4plr3g",
           "t": "b",
-          "blockId": "xevvy0abg",
+          "blockId": "xx77i7o0l",
           "dur": null,
           "gap": 0
          }
         ],
         [
          {
-          "id": "x5lt5sc0g",
+          "id": "xdn5zeyzr",
           "t": "b",
-          "blockId": "xevvy0abg",
+          "blockId": "xx77i7o0l",
           "dur": null,
           "gap": null
          },
          {
-          "id": "xzc7o3r6h",
+          "id": "x7y0ppv7n",
           "t": "b",
-          "blockId": "x8colwl0d",
+          "blockId": "xz07r7gz1",
           "dur": 40,
           "gap": 0
          }
@@ -1204,23 +1212,23 @@
        ]
       },
       {
-       "id": "xms2vi0j5",
+       "id": "x5g5h00jl",
        "t": "b",
-       "blockId": "xno9jp7qw",
+       "blockId": "xitt2138p",
        "dur": null,
        "gap": null
       },
       {
-       "id": "xa6z7crd1",
+       "id": "xj57spmah",
        "t": "b",
-       "blockId": "xtv4mjalk",
+       "blockId": "x6rt47xvy",
        "dur": 30,
        "gap": null
       },
       {
-       "id": "xhrs6lpww",
+       "id": "x1mu5sa4o",
        "t": "b",
-       "blockId": "x3qyic5nb",
+       "blockId": "x9y22sl93",
        "dur": null,
        "gap": 20
       }
@@ -1230,15 +1238,15 @@
      "start": 540,
      "items": [
       {
-       "id": "xfma6bd9a",
+       "id": "xf5x8y1to",
        "t": "s",
        "gap": null,
        "lanes": [
         [
          {
-          "id": "x008m31qt",
+          "id": "xbgvjdxs5",
           "t": "b",
-          "blockId": "xs0j5wf4r",
+          "blockId": "xjyury0u9",
           "dur": 200,
           "gap": null,
           "note": "All-school speakers and events that are currently held as long all-schools are moved to this slot. Theater performances, dorm Olympics, and other community-wide events can be held here."
@@ -1246,9 +1254,9 @@
         ],
         [
          {
-          "id": "xxkum5nh5",
+          "id": "xd1j9nozf",
           "t": "b",
-          "blockId": "xv9yli2gp",
+          "blockId": "xmxiw3wjb",
           "dur": 160,
           "gap": null,
           "note": "A class may use this slot for place-based learning activities that do not fit into an 80-minute block, e.g., traveling to the farm or lake to take samples, with the approval of whomever is in charge of the community address block and provided that they give up an equivalent amount of time that week. The class must plan around excused absences for sports departures."
