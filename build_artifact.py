@@ -34,7 +34,7 @@ STARTERS = [
     ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Traditional Revised (No Saturday)'),
     ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Block Hill-Style (No Saturday)'),
     ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk 45/70/70 no Saturday'),
-    ('Hotchkiss_Proposals/wei-split-rhythm-and-deep.json', 'Wei Split "Rhythm and Deep"'),
+    ('Hotchkiss_Proposals/wei-revised.json', 'Wei Revised'),
     ('Hotchkiss_Proposals/fisher-split-concurrent.json', 'Fisher Split (Concurrent)'),
 ]
 STARTER_FILE = 'starter-models.js'
