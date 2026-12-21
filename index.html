@@ -24,7 +24,7 @@
   --f-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
   --f-data: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
-[data-tone="1"] { --blk-s: 62%; --blk-l: 66%; --blk-edge-l: 28%; --blk-ink-l: 10%; }
+[data-tone="1"] { --blk-s: 62%; --blk-l: 70%; --blk-edge-l: 28%; --blk-ink-l: 9%; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --paper: #0f1917;  --sheet: #17231f;  --sunk: #13201c;
   --ink: #e3eeea;    --muted: #93aca5;  --rule: #2a3b36;  --rule-strong: #3f5650;
@@ -47,8 +47,8 @@
   --shadow: 0 6px 20px rgba(0, 0, 0, .5);
   color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-tone="1"] { --blk-s: 50%; --blk-l: 38%; --blk-edge-l: 72%; --blk-ink-l: 96%; } }
-:root[data-theme="dark"] [data-tone="1"] { --blk-s: 50%; --blk-l: 38%; --blk-edge-l: 72%; --blk-ink-l: 96%; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-tone="1"] { --blk-s: 45%; --blk-l: 67%; --blk-edge-l: 84%; --blk-ink-l: 8%; } }
+:root[data-theme="dark"] [data-tone="1"] { --blk-s: 45%; --blk-l: 67%; --blk-edge-l: 84%; --blk-ink-l: 8%; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
@@ -262,6 +262,7 @@ body.sizing, body.sizing * { cursor: ns-resize !important; }
 .stat .v { font: 700 21px/1.15 var(--f-display); font-variant-numeric: tabular-nums; display: block; white-space: nowrap; }
 .stat .v.rng { white-space: normal; }
 .stat.main { background: var(--accent-soft); }
+.stat.main .k { color: var(--ink); }
 .pill { display: inline-block; border-radius: 99px; padding: 1px 7px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 .pill.short { background: var(--warn-soft); color: var(--warn); }
 .pill.met { background: var(--ok-soft); color: var(--ok); }
@@ -285,7 +286,7 @@ body.sizing, body.sizing * { cursor: ns-resize !important; }
 .help::after { content: "ⓘ"; font-size: 10.5px; font-weight: 400; opacity: .8; margin-left: 3px; }
 .tgt { display: flex; justify-content: space-between; gap: 6px; align-items: center; font-size: 11.5px; color: var(--muted); padding-top: 1px; }
 
-/* Length table and compare */
+/* Compare */
 .tablewrap { overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
 .lt { border-collapse: separate; border-spacing: 0; width: 100%; }
 .lt th, .lt td { padding: 4px 5px; border-bottom: 1px solid var(--rule); text-align: center; font-size: 12.5px; white-space: nowrap; }
@@ -300,6 +301,7 @@ body.sizing, body.sizing * { cursor: ns-resize !important; }
 .lt tr.tyrow th, .lt tr.tyrow td { background: var(--sunk); font: 600 11px/1.3 var(--f-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-top: 6px; }
 .lt tr.sub2 td { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; text-align: left; }
 .note { color: var(--muted); padding: 10px 2px; max-width: 70ch; }
+#oldnote { margin: 0 0 12px; padding: 8px 12px; background: var(--warn-soft); border: 1px solid var(--warn); border-radius: 8px; font-size: 14px; }
 .cmp { display: flex; flex-direction: column; gap: 12px; }
 .pickrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 .pickrow label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
@@ -342,7 +344,14 @@ textarea.note-in { min-height: 58px; resize: vertical; font: 13px/1.4 var(--f-bo
 @media (max-width: 760px) {
   .frame, .frame.foldL, .frame.foldR, .frame.foldL.foldR { grid-template-columns: minmax(0, 1fr); }
   .side { position: static; max-height: none; }
-  .right { order: -1; grid-column: 1; }
+  /* The calendar comes first, then the totals and the block list. While something is selected its editor goes on top
+     (followSel scrolls to it) and the totals step aside. */
+  .sheets { order: 0; } .right { order: 1; grid-column: 1; } .left { order: 2; }
+  .frame.editing .right { order: -1; }
+  .frame.editing #ledger { display: none; }
+  /* Compare: labels wrap so that the numbers beside them stay in view. */
+  .lt td, .lt th { white-space: normal; min-width: 92px; }
+  .lt .stick { min-width: 34vw; max-width: 38vw; overflow-wrap: break-word; }
 }
 @media (prefers-reduced-motion: no-preference) { .btn, .tabs button { transition: border-color .12s, background-color .12s; } }
 @media print {
@@ -380,6 +389,7 @@ textarea.note-in { min-height: 58px; resize: vertical; font: 13px/1.4 var(--f-bo
     <button class="btn" data-act="print" id="printBtn" hidden>Print</button>
   </div>
 </header>
+<p id="oldnote" role="status" hidden></p>
 <main class="frame" id="frame">
   <aside class="side left" id="left"></aside>
   <section class="sheets" id="center"></section>
@@ -428,7 +438,7 @@ const SNAP = 5, MIN_LEN = 5, MAX_LANES = 8;
    goes through these, so no value can make the calendar too large to draw. */
 const LIM = { len: [MIN_LEN, 600], pass: [0, 60], gap: [0, 480], start: [0, 1439] };
 /* Import limits, far above any real schedule, so a crafted file can't stall the page. */
-const MAX = { models: 100, blocks: 100, items: 60, laneItems: 30, types: 20, groups: 20 };
+const MAX = { models: 100, blocks: 100, items: 60, laneItems: 30, types: 20, groups: 20, placed: 1000, filePlaced: 20000, chars: 5e6 };
 const ZOOMS = { Compact: 0.85, Normal: 1.15, Large: 1.6 };
 const IS_LOCAL = /^(file:|https?:\/\/(localhost|127\.0\.0\.1|\[::1\]))/.test(location.href);
 
@@ -501,6 +511,13 @@ const typeById = (m, id) => m.types.find(t => t.id === id);
 const typeOf = (m, id) => typeById(m, id) ?? typeById(m, 'other');
 const typeName = (m, id) => typeOf(m, id)?.name ?? 'Other';
 const isAcad = (m, b) => !!b && !!typeOf(m, b.cat)?.academic;
+/* Class time is every block of a type that counts as class time, except flex blocks ("Flex" in the name): some
+   models have daily flex and some have none, so counting it would make their totals uneven. In a day's or period's
+   totals by type (cats), flex minutes are kept under FLEX_CAT instead of their type. */
+const isClassTime = (m, b) => isAcad(m, b) && !flexNamed(b);
+const FLEX_CAT = '~flex'; // not a possible type id (see safeId)
+const totalCat = (m, b) => isFlex(m, b) ? FLEX_CAT : b.cat;
+const FLEX_HELP = 'Flex blocks (class blocks with "Flex" in the name) aren\'t counted as class time in any total, so that models with and without flex compare evenly.';
 const grpById = (m, id) => m.groups.find(g => g.id === id);
 const isCombo = g => Array.isArray(g?.members);
 const grpNames = (m, exceptId) => m.groups.filter(g => g.id !== exceptId).map(g => g.name);
@@ -521,12 +538,19 @@ const cleanNote = v => typeof v === 'string' ? v.replace(/\r\n?/g, '\n').replace
 // Names sort with their numbers in order, so Period 2 comes before Period 10.
 const natCmp = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
 /* Blocks grouped by type, in type order, sorted by name inside each type. Every list of blocks
-   (tray, dropdowns, Length table, ledger, Compare, totals export) uses this order. */
+   (tray, dropdowns, ledger, Compare, totals export) uses this order. */
 function typeGroups(m, withEmpty = false) {
   return m.types.map(t => ({ id: t.id, name: t.name, type: t, blocks: m.blocks.filter(b => b.cat === t.id).sort((a, b) => natCmp(a.name, b.name)) }))
     .filter(g => withEmpty || g.blocks.length);
 }
 const sortedBlocks = m => typeGroups(m).flatMap(g => g.blocks);
+// The same groups for lists of totals, with each type's flex blocks in a group of their own after it: they aren't
+// class time, so they aren't in the type's total either.
+const totalGroups = m => {
+  const all = typeGroups(m), flex = all.flatMap(g => g.blocks.filter(b => isFlex(m, b)));
+  const last = all.filter(g => g.blocks.some(b => isFlex(m, b))).pop();
+  return all.flatMap(g => [{ ...g, blocks: g.blocks.filter(b => !isFlex(m, b)) }, ...(g === last ? [{ id: FLEX_CAT, name: 'Flex', type: null, blocks: flex }] : [])]).filter(g => g.blocks.length);
+};
 const blockOptions = (m, selId) => typeGroups(m).map(g => `<optgroup label="${esc(g.name)}">${g.blocks.map(b => `<option value="${esc(b.id)}"${b.id === selId ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</optgroup>`).join('');
 function normalizeModel(m, otherModelNames) {
   m.name = uniqueName(m.name, otherModelNames);
@@ -537,12 +561,104 @@ function normalizeModel(m, otherModelNames) {
    build_artifact.py makes from its STARTERS list (the published page has that file written into it, so both start the
    same). If the file is missing or a model in it can't be read, it's the two samples below. */
 function starterModels() {
+  const list = starterList().map(x => x.model);
+  return list.length ? list : sampleModels();
+}
+// [{ key, model, fp }]: key names the schedule and stays the same when a new version of it is published; fp is the
+// version (see fingerprint). Empty when starter-models.js is missing or a model in it can't be read.
+function starterList() {
   try {
-    const data = window.STARTER_MODELS;
-    const list = (Array.isArray(data?.models) ? data.models : []).map(raw => cleanModel(raw));
-    if (list.length) return list;
-  } catch (e) { /* use the samples */ }
-  return sampleModels();
+    const data = window.STARTER_MODELS, list = Array.isArray(data?.models) ? data.models : [];
+    return list.map((raw, i) => { const model = cleanModel(raw); return { key: String(data.keys[i]), model, fp: fingerprint(model) }; });
+  } catch (e) { return []; }
+}
+// A short text hash (cyrb53). It only has to tell a few dozen models apart; it isn't for security.
+function hash(str) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+/* A hash of everything in a model a person can change, and nothing else: ids are random, so blocks, types and groups
+   go by their place in the list. Two copies of a model have the same fingerprint until one is edited.
+   Saved fingerprints are compared with ones worked out by later versions of this page, so when a model gets a new
+   field, add it here only where it isn't its default (as tone and limit are); otherwise every saved copy would
+   look edited. */
+function fingerprint(m) {
+  const at = list => { const x = new Map(list.map((o, i) => [o.id, i])); return id => x.get(id) ?? -1; };
+  const ty = at(m.types), bl = at(m.blocks), gr = at(m.groups);
+  const item = it => it.t === 's' ? ['s', it.gap, it.lanes.map(l => l.map(item))] : ['b', bl(it.blockId), it.dur, it.gap, ...(it.note ? [it.note] : [])];
+  return hash(JSON.stringify([m.name, m.passing, m.defaultStart, m.classTarget,
+    m.types.map(t => [t.name, t.len, t.academic, t.note || '']),
+    m.groups.map(g => [g.name, isCombo(g) ? g.members.map(gr) : !!g.grade]),
+    m.blocks.map(b => [b.name, ty(b.cat), b.len, b.hue, b.target, b.note || '', b.groups.map(gr), ...(b.tone ? [{ tone: b.tone }] : []), ...(b.limit ? [{ limit: [b.limit.n, b.limit.per] }] : [])]),
+    m.days.map(d => [d.start, d.items.map(item)])]));
+}
+/* Brings the starting models among someone's saved models up to date, on every load:
+   - one they never changed is replaced by the current version, in place, or removed if it's no longer a starting model;
+   - one they changed is kept as it is. If it still has the starting model's name, outOfDate() lists it; if it has
+     another name it's a model of their own, and the current version is added beside it;
+   - a starting model they don't have yet is added, and one they deleted stays deleted.
+   given is { key: { id, fp, as } } for each starting model they have been given: the saved model's id, the version it
+   was made from, and its fingerprint when it was put there. Pages from before 2026-12-21 didn't save it. For those,
+   STARTER_HISTORY (from build_artifact.py) has the fingerprint and the name (both hashed) of every earlier starting
+   model, with its key, or '' for one that is no longer a starting model. */
+function syncStarters(models, given) {
+  const now = starterList(), nowBy = new Map(now.map(c => [c.key, c]));
+  if (!now.length) return { models, given: given || {}, updated: false };
+  const claims = []; // { key, m, fp, as }: the saved models that came from a starting model
+  if (given) Object.keys(given).forEach(key => { const g = given[key], m = models.find(x => x.id === g.id); if (m) claims.push({ key, m, fp: g.fp, as: g.as }); });
+  else {
+    const past = window.STARTER_HISTORY || {}, prints = past.prints || {}, names = past.names || {}, taken = new Set(), rest = [];
+    models.forEach(m => {
+      const fp = fingerprint(m), key = now.find(c => c.fp === fp)?.key ?? (has(prints, fp) ? prints[fp] : null);
+      if (key === null) rest.push(m); else if (!key || !taken.has(key)) { if (key) taken.add(key); claims.push({ key, m, fp, as: fp }); }
+    });
+    // Changed ones are known by name. One with the current version's blocks, groups and colors was made from it.
+    const look = m => JSON.stringify([m.groups.map(g => g.name), m.blocks.map(b => [b.name, b.hue, b.tone])]);
+    rest.forEach(m => {
+      const h = hash(nameKey(m.name)), key = now.find(c => nameKey(c.model.name) === nameKey(m.name))?.key ?? (has(names, h) ? names[h] : '');
+      if (!key || taken.has(key)) return;
+      taken.add(key);
+      const c = nowBy.get(key), same = look(c.model) === look(m);
+      claims.push({ key, m, fp: same ? c.fp : '', as: same ? c.fp : '' });
+    });
+  }
+  const out = {}, swap = new Map(), drop = new Set(), fresh = [];
+  let updated = false;
+  claims.forEach(({ key, m, fp, as }) => {
+    const c = nowBy.get(key), changed = fingerprint(m) !== as;
+    if (!c) { if (!changed) { drop.add(m); updated = true; } return; }
+    if (fp === c.fp) out[key] = { id: m.id, fp, as };
+    else if (!changed) { c.model.id = m.id; swap.set(m, c.model); out[key] = { id: m.id, fp: c.fp, as: '' }; fresh.push(key); updated = true; }
+    else if (nameKey(m.name) === nameKey(c.model.name)) out[key] = { id: m.id, fp, as };
+  });
+  let list = models.filter(m => !drop.has(m)).map(m => swap.get(m) || m);
+  now.forEach(c => {
+    if (out[c.key]) return;
+    const claimed = claims.some(x => x.key === c.key);
+    // Deleted earlier, or someone who has none of the starting models left: leave it out.
+    if (!claimed && (given ? has(given, c.key) : !claims.length)) { out[c.key] = { id: '', fp: c.fp, as: '' }; return; }
+    list.push(c.model); out[c.key] = { id: c.model.id, fp: c.fp, as: '' }; fresh.push(c.key); updated = true;
+  });
+  // With nothing of their own in the list, it goes in the starting order.
+  const order = new Map(now.map((c, i) => [out[c.key].id, i]));
+  if (updated && list.every(m => order.has(m.id))) list.sort((a, b) => order.get(a.id) - order.get(b.id));
+  if (!list.length) { list = now.map(c => c.model); now.forEach(c => { out[c.key] = { id: c.model.id, fp: c.fp, as: '' }; fresh.push(c.key); }); }
+  list.forEach((m, i) => normalizeModel(m, list.slice(0, i).map(x => x.name)));
+  // Taken after the names are settled, since a new one can get a number added.
+  fresh.forEach(key => { out[key].as = fingerprint(list.find(m => m.id === out[key].id)); });
+  return { models: list, given: out, updated };
+}
+// The record for someone who has just been given all the starting models.
+const givenAll = models => { const o = {}; starterList().forEach((c, i) => { o[c.key] = { id: models[i].id, fp: c.fp, as: fingerprint(models[i]) }; }); return o; };
+// From saved data, so everything is checked. null: nothing saved.
+function cleanGiven(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const o = {}, word = x => typeof x === 'string' && /^[a-z0-9]{0,16}$/.test(x) ? x : '';
+  Object.keys(v).slice(0, 50).forEach(k => { if (/^[a-z0-9-]{1,40}$/.test(k) && v[k] && typeof v[k] === 'object') o[k] = { id: safeId(v[k].id) ? v[k].id : '', fp: word(v[k].fp), as: word(v[k].as) }; });
+  return o;
 }
 function sampleModels() {
   const p = [1, 2, 3, 4, 5, 6, 7].map((n, i) => mkBlock(`Period ${n}`, 'class', 47, HUES[i], n === 1 ? 450 : n === 7 ? 470 : null));
@@ -703,7 +819,7 @@ function lanesFor(it, v) {
   const mine = it.lanes.filter(l => has(l, v.tagged));
   return mine.length ? mine : it.lanes.filter(l => has(l, v.open) || !has(l, v.anyTag));
 }
-/* acad is class time: every type that counts as class time, added up. It is worked out lane by lane like
+/* acad is class time: every type that counts as class time, added up, without flex blocks (isClassTime). It is worked out lane by lane like
    passing time, so a split gives the lowest and highest a student can get, not a sum of each type's lowest.
    free is time a group has no block because the block then is for other groups. Passing periods stay passing.
    lim holds the blocks each student attends only some of: how many meetings (c) and minutes (m) a student has.
@@ -720,8 +836,8 @@ function seqStats(m, items, top, v = null) {
       const d = durOf(m, it);
       if (v && !v.open.has(b.id)) { s.free.lo += d; s.free.hi += d; return; }
       if (b.limit) { addLim(s.lim, b.id, { lo: 1, hi: 1 }, { lo: d, hi: d }); return; }
-      addTo(s.blocks, b.id, d, d); addTo(s.cats, b.cat, d, d);
-      if (isAcad(m, b)) { s.acad.lo += d; s.acad.hi += d; }
+      addTo(s.blocks, b.id, d, d); addTo(s.cats, totalCat(m, b), d, d);
+      if (isClassTime(m, b)) { s.acad.lo += d; s.acad.hi += d; }
       return;
     }
     const lanes = lanesFor(it, v);
@@ -775,8 +891,8 @@ function applyLimits(m, t) {
     const apply = (part, kept, skip) => {
       if (!part.lim[id]) return;
       const lo = Math.round(kept.lo * avg), hi = Math.round(kept.hi * avg);
-      addTo(part.blocks, id, lo, hi); addTo(part.cats, b.cat, lo, hi);
-      if (isAcad(m, b)) { part.acad.lo += lo; part.acad.hi += hi; }
+      addTo(part.blocks, id, lo, hi); addTo(part.cats, totalCat(m, b), lo, hi);
+      if (isClassTime(m, b)) { part.acad.lo += lo; part.acad.hi += hi; }
       part.free.lo += Math.round(skip.lo * avg); part.free.hi += Math.round(skip.hi * avg);
     };
     apply(t.w[0], keptW[0], skipW[0]); apply(t.w[1], keptW[1], skipW[1]); apply(t.all, keptAll, skipAll);
@@ -789,7 +905,7 @@ function dayClass(m, s, t, d) {
   let lo = s.acad.lo, hi = s.acad.hi;
   for (const id in s.lim) {
     const b = blockOf(m, id), l = s.lim[id];
-    if (!b?.limit || !isAcad(m, b) || !l.c.hi) continue;
+    if (!b?.limit || !isClassTime(m, b) || !l.c.hi) continue;
     const period = (b.limit.per === 'week' ? t.w[d < 7 ? 0 : 1] : t.all).lim[id].c;
     if (b.limit.n >= period.hi) { lo += l.m.lo; hi += l.m.hi; }
     else hi += Math.round(Math.min(l.c.hi, b.limit.n) * l.m.hi / l.c.hi);
@@ -845,7 +961,7 @@ function satMins(m, v) {
 }
 const PCLASS_HELP = 'How many minutes a class meets in an average week: each class block\'s two-week time divided by 2, averaged over the classes that student has (the range is the lowest to highest over students). A class is a class-time block, except a flex block, which isn\'t a class of its own; its time is left out. Saturday classes count at their full scheduled time.';
 const SAT_PCLASS_HELP = SAT_NOTE;
-const WAVG_HELP = 'The two-week total divided by 2: what an average week comes to. Week 1 and Week 2 are below.';
+const WAVG_HELP = 'The two-week total divided by 2: what an average week comes to. Flex blocks aren\'t counted as class time.';
 function satAdjusted(stu) {
   const per = stu.map(r => {
     const sat = [6, 13].map(d => r.t.days[d] || R());
@@ -860,7 +976,7 @@ function satAdjusted(stu) {
    A transition is each time in a path that one block ends and another begins. Passing time, breaks, flex blocks,
    lunch and co-curriculars are ignored, and so are blocks students aren't required to attend. Arriving and leaving
    don't count.
-   A run is class-time blocks in a row. It ends at a block that isn't class time, or where the real time between one
+   A run is class-time blocks in a row. It ends at a block that isn't class time (a flex included), or where the real time between one
    block's end and the next one's start is RUN_BREAK minutes or more (that includes waiting for the rest of a split to
    finish). Each placement counts as one block, and a run's length in minutes runs from its first start to its last end. */
 const RUN_BREAK = 30;
@@ -904,7 +1020,7 @@ function dayRuns(m, d, v = null) {
   };
   const step = (st, b, start, end) => {
     let c = st.c, s = st.s;
-    if (!isAcad(m, b)) c = 0;
+    if (!isClassTime(m, b)) c = 0;
     else if (c && start - st.e < RUN_BREAK) c++;
     else { c = 1; s = start; }
     return { c, s, e: end, hi: c ? longer(st.hi, [c, end - s]) : st.hi, lo: Math.max(st.lo, c) };
@@ -1253,23 +1369,42 @@ function cleanFold(f) {
   return { left: f?.left === true, right: f?.right === true, panels: Object.fromEntries(PANELS.map(k => [k, f?.panels?.[k] === true])) };
 }
 let rightAuto = false, lastSelKey = '', quietSel = false;
-const saved = store.load(), loaded = loadModels(saved?.models);
+const saved = store.load(), loaded = loadModels(saved?.models), firstVisit = !loaded.models.length;
+const synced = firstVisit ? null : syncStarters(loaded.models, cleanGiven(saved?.given));
 const S = {
-  models: loaded.models.length ? loaded.models : starterModels(),
+  models: synced ? synced.models : starterModels(), given: synced ? synced.given : {}, check: cleanCheck(saved?.check),
   activeId: saved?.activeId, view: 'schedule', unit: saved?.unit === 'hrs' ? 'hrs' : 'min', zoom: has(ZOOMS, saved?.zoom) ? saved.zoom : 'Normal',
   compare: Array.isArray(saved?.compare) ? saved.compare.filter(x => typeof x === 'string') : [], sel: null,
   fold: cleanFold(saved?.fold),
 };
 S.models.forEach((m, i) => normalizeModel(m, S.models.slice(0, i).map(x => x.name)));
+if (firstVisit) S.given = givenAll(S.models);
 if (!S.models.some(m => m.id === S.activeId)) S.activeId = S.models[0].id;
-if (!S.compare.length) S.compare = S.models.slice(0, 2).map(m => m.id);
+if (synced?.updated) S.compare = S.compare.filter(id => S.models.some(m => m.id === id));
+if (S.compare.length < (synced?.updated ? 2 : 1)) S.compare = S.models.slice(0, 2).map(m => m.id);
+/* Whether any starting model here is an older version, checked at most once a day (check.day is the day of the last
+   check, check.old the ids it found). syncStarters() has already updated the ones nobody changed, so what is left is
+   the ones this person changed. Between checks the note goes by the last result; it goes away at once when the model
+   is deleted, renamed or replaced. */
+function cleanCheck(v) {
+  return { day: typeof v?.day === 'string' ? v.day.slice(0, 10) : '', old: Array.isArray(v?.old) ? v.old.filter(safeId).slice(0, 50) : [] };
+}
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function dailyCheck() {
+  if (S.check.day === localDay()) return;
+  const now = new Map(starterList().map(c => [c.key, c.fp]));
+  S.check = { day: localDay(), old: Object.keys(S.given).filter(k => now.has(k) && S.given[k].id && S.given[k].fp !== now.get(k)).map(k => S.given[k].id) };
+}
+dailyCheck();
+const starterNames = new Set(starterList().map(c => nameKey(c.model.name)));
+const outOfDate = () => S.models.filter(m => S.check.old.includes(m.id) && starterNames.has(nameKey(m.name)));
 const M = () => S.models.find(m => m.id === S.activeId);
 const ppm = () => ZOOMS[S.zoom] || ZOOMS.Normal;
 let undoStack = [], redoStack = [], saveFailed = false;
 function persist() {
   // A column that only opened to show a selection is saved as folded, the way the person left it.
   const fold = { ...S.fold, right: S.fold.right || rightAuto };
-  const ok = store.save({ models: S.models, activeId: S.activeId, unit: S.unit, zoom: S.zoom, compare: S.compare, fold });
+  const ok = store.save({ models: S.models, given: S.given, check: S.check, activeId: S.activeId, unit: S.unit, zoom: S.zoom, compare: S.compare, fold });
   if (!ok && !saveFailed) { saveFailed = true; toast('This browser is not saving changes. Use Export to keep your work.'); }
 }
 /* Two tabs used to overwrite each other: each saved its own full copy, so the last one to save erased the
@@ -1284,6 +1419,8 @@ store.watch(data => {
   S.models.forEach((m, i) => normalizeModel(m, S.models.slice(0, i).map(x => x.name)));
   if (!S.models.some(m => m.id === S.activeId)) S.activeId = S.models[0].id;
   if (Array.isArray(data.compare)) S.compare = data.compare.filter(x => typeof x === 'string');
+  if (data.given) S.given = cleanGiven(data.given) || S.given;
+  if (data.check) S.check = cleanCheck(data.check);
   // Undo steps hold whole copies of a model from before the other tab's edit, so they would undo that edit too.
   undoStack = []; redoStack = [];
   renderKeepFocus();
@@ -1319,7 +1456,7 @@ const fmtCount = r => !r ? '0' : r.lo === r.hi ? num(r.lo) : `${num(r.lo)}–${n
 const fmtSpan = v => v >= 60 ? `${Math.floor(v / 60)}h${v % 60 ? ` ${v % 60}m` : ''}` : `${v} min`;
 const runText = r => r.n ? `${r.n} block${r.n > 1 ? 's' : ''} (${fmtSpan(r.span)})` : 'None';
 const TRANS_HELP = 'Each time in a path that one block ends and another begins, ignoring passing time, breaks, flex blocks, lunch, co-curriculars, and blocks students aren\'t required to attend (e.g., faculty meeting or extra help blocks). Arriving and leaving for the day don\'t count. Block A, Break, Block B is one transition, and so is Block F, Flex, Block B. A block whose type is named Break is a break, and a block with "Flex" in its name is a flex block. Every meeting of a block students attend only some of is counted, since any of them could be one a student attends.';
-const RUN_HELP = `The most class-time blocks in a row that any student has. A run ends at a block that isn't class time, or at a gap of ${RUN_BREAK} minutes or more. Every meeting of a block students attend only some of could be one a student attends, so each can be part of a run.`;
+const RUN_HELP = `The most class-time blocks in a row that any student has. A run ends at a block that isn't class time, such as a flex, or at a gap of ${RUN_BREAK} minutes or more. Every meeting of a block students attend only some of could be one a student attends, so each can be part of a run.`;
 const RUN_PARTIAL = 'Only some students have a run this long: those in some lanes of a split, or in some groups.';
 const FREE_HELP = 'Time when a student has no block: the block then is for other groups, or is a meeting of a block they attend only some of (like 1 per week). It isn\'t passing time.';
 const unitLabel = () => S.unit === 'hrs' ? 'h:mm' : 'min';
@@ -1336,10 +1473,18 @@ function followSel() {
   if (k === lastSelKey) return;
   lastSelKey = k;
   if (quiet) return;
+  phoneScroll();
   if (S.sel && S.view === 'schedule') {
     S.fold.panels.editor = false;
     if (S.fold.right) { S.fold.right = false; rightAuto = true; }
   } else if (!S.sel && rightAuto) { S.fold.right = true; rightAuto = false; }
+}
+// On a phone the editor opens above the calendar, so the page moves up to it, and back once nothing is selected.
+let phoneY = null;
+function phoneScroll() {
+  if (!matchMedia('(max-width: 760px)').matches || S.view !== 'schedule') { phoneY = null; return; }
+  if (S.sel && phoneY == null) { phoneY = scrollY; setTimeout(() => $('#right').scrollIntoView({ block: 'start' }), 0); }
+  else if (!S.sel && phoneY != null) { const y = phoneY; phoneY = null; setTimeout(() => scrollTo(0, y), 0); }
 }
 // An edit can remove what was selected (Copy Week 1 here replaces Week 2, say). A selection that points at nothing
 // would make the next Delete or arrow key fail, so it is cleared on every redraw.
@@ -1372,8 +1517,12 @@ function renderTop() {
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === S.view));
   $('#undoBtn').disabled = !undoStack.length; $('#redoBtn').disabled = !redoStack.length;
   $('#printBtn').hidden = !IS_LOCAL;
+  const old = outOfDate(), names = old.map(m => m.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  $('#oldnote').hidden = !old.length;
+  $('#oldnote').textContent = old.length ? `Your version of ${names} is out of date. You can update ${old.length > 1 ? 'them' : 'it'} with “Start over”, which replaces every model here, including any you made. Export the ones you want to keep first.` : '';
   $('#pdfBtn').hidden = !canSave();
   $('#frame').classList.toggle('wide', S.view !== 'schedule');
+  $('#frame').classList.toggle('editing', S.view === 'schedule' && !!S.sel);
   $('#frame').classList.toggle('foldL', S.view === 'schedule' && S.fold.left);
   $('#frame').classList.toggle('foldR', S.view === 'schedule' && S.fold.right);
   $('#left').hidden = $('#right').hidden = S.view !== 'schedule';
@@ -1405,7 +1554,7 @@ function renderLeft() {
   if (S.fold.left) {
     $('#left').innerHTML = `<div class="colbar">${colBtn('left')}</div>
       <div class="mini-tray">${typeGroups(m).map(g => `<div class="mgrp" role="group" aria-label="${esc(g.name)} blocks"><span class="mtype">${esc(g.name.slice(0, 4))}</span>
-        ${g.blocks.map(b => `<div class="mchip${S.sel?.kind === 'block' && S.sel.id === b.id ? ' on' : ''}" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue}" ${isAcad(m, b) ? '' : 'data-noncat'} data-pal="${esc(b.id)}" role="button" tabindex="0" aria-label="${esc(b.name)}, ${esc(g.name)}">${esc(shortName(b.name))}</div>`).join('')}</div>`).join('')}</div>`;
+        ${g.blocks.map(b => `<div class="mchip${S.sel?.kind === 'block' && S.sel.id === b.id ? ' on' : ''}" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue}" ${isClassTime(m, b) ? '' : 'data-noncat'} data-pal="${esc(b.id)}" role="button" tabindex="0" aria-label="${esc(b.name)}, ${esc(g.name)}">${esc(shortName(b.name))}</div>`).join('')}</div>`).join('')}</div>`;
     return;
   }
   const tray = `
@@ -1420,7 +1569,7 @@ function renderLeft() {
           <span class="tlen num">${g.type.len}m</span>
           <button class="tadd" data-act="addBlockOfType" data-type="${esc(g.id)}" title="Add a ${esc(g.name)} block" aria-label="Add a ${esc(g.name)} block">+</button></div>
         ${g.blocks.map(b => `
-        <div class="chip${S.sel?.kind === 'block' && S.sel.id === b.id ? ' on' : ''}" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue}" ${isAcad(m, b) ? '' : 'data-noncat'}
+        <div class="chip${S.sel?.kind === 'block' && S.sel.id === b.id ? ' on' : ''}" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue}" ${isClassTime(m, b) ? '' : 'data-noncat'}
           data-pal="${esc(b.id)}" role="button" tabindex="0" aria-label="${esc(b.name)}, ${esc(g.name)}, ${b.len} minutes${b.groups.length ? `, for ${esc(forText(m, b))}` : ''}${b.limit ? `, each student attends ${limitText(b.limit)}` : ''}${b.note ? ', has a note' : ''}">
           <span class="nm"><span class="nt">${esc(b.name)}</span>${gmark(m, b)}${b.note ? '<span class="nmark">ⓘ</span>' : ''}</span><span class="ln">${b.len}m${b.len !== g.type.len ? '*' : ''}</span></div>`).join('')}
       </div>`).join('')}</div>
@@ -1518,7 +1667,7 @@ function blkHTML(m, it, start, end, origin, k, attrs = '', style = '') {
   if (!b) return '';
   const top_ = (start - origin) * k, h = (end - start) * k;
   const on = isSel(it.id), mins = end - start, changed = it.dur != null && it.dur !== b.len;
-  return `<div class="blk${on ? ' on' : ''}${b.groups.length ? ' forsome' : ''}${attrs ? ' merged' : ''}" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue};top:${top_}px;height:${h}px;${style}" ${isAcad(m, b) ? '' : 'data-noncat'} data-item="${esc(it.id)}" ${attrs} tabindex="0" role="button"
+  return `<div class="blk${on ? ' on' : ''}${b.groups.length ? ' forsome' : ''}${attrs ? ' merged' : ''}" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue};top:${top_}px;height:${h}px;${style}" ${isClassTime(m, b) ? '' : 'data-noncat'} data-item="${esc(it.id)}" ${attrs} tabindex="0" role="button"
           aria-label="${esc(b.name)}, ${clock(start)} to ${clock(end)}, ${mins} minutes${b.groups.length ? `, for ${esc(forText(m, b))}` : ''}${b.limit ? `, each student attends ${limitText(b.limit)}` : ''}${it.note ? ', has a note for this day' : ''}${b.note ? ', has a block note' : ''}">
           <span class="rz t" data-rz="t"></span>
           <span class="nm"><span class="nt">${esc(b.name)}</span>${gmark(m, b)}${it.note ? '<span class="nmark">✎</span>' : ''}${b.note ? '<span class="nmark">ⓘ</span>' : ''}</span>
@@ -1579,11 +1728,11 @@ function ledgerHTML() {
       <div class="stat"><span class="k">Week 2</span>${tileR(t.w[1].acad)}</div>
       <div class="stat main"><span class="k">Two-week total</span>${tileR(t.all.acad)}</div>
     </div>
-    ${tagged && grades.length ? `<p class="hint">For all students: the lowest to highest of ${esc(grades.map(g => g.name).join(', '))}. The Groups tab shows each group.</p>` : ''}
+    ${tagged && grades.length ? `<p class="hint">For all students: the lowest to highest of ${esc(grades.map(g => g.name).join(', '))}. Export has a file with each group's totals.</p>` : ''}
     ${cls ? meterHTML(cls) : ''}
     ${short.length ? `<div><span class="pill short">${short.length} target${short.length > 1 ? 's' : ''} short</span> <span class="hint">${esc(short.join(', '))}</span></div>` : ''}
     <table class="ledger"><thead><tr><th>Block</th><th>Wk 1</th><th>Wk 2</th><th>2-wk</th></tr></thead><tbody>
-    ${typeGroups(m).map(g => `<tr class="cat"><td colspan="4"><span data-tiptype="${esc(g.id)}">${esc(g.name)}${g.type.note ? '<span class="nmark">ⓘ</span>' : ''}</span></td></tr>${blockRows(g.blocks)}
+    ${totalGroups(m).map(g => `<tr class="cat"><td colspan="4">${g.type ? `<span data-tiptype="${esc(g.id)}">${esc(g.name)}${g.type.note ? '<span class="nmark">ⓘ</span>' : ''}</span>` : `<span class="help" title="${esc(FLEX_HELP)}">Flex (not class time)</span>`}</td></tr>${blockRows(g.blocks)}
       ${g.blocks.length > 1 ? `<tr class="sub line"><td>All ${esc(g.name.toLowerCase())}</td>${row('', t.w[0].cats[g.id], t.w[1].cats[g.id], t.all.cats[g.id])}</tr>` : ''}`).join('')}
     <tr class="cat"><td colspan="4">Passing and day shape</td></tr>
     <tr class="line"><td>Passing time</td>${row('', t.w[0].pass, t.w[1].pass, t.all.pass)}</tr>
@@ -1693,7 +1842,7 @@ function typeInspector(m, t) {
       <button class="btn sm" data-act="applyTypeLenDlg" ${n ? '' : 'disabled'}>Apply to all ${n || ''}…</button></div>
       <p class="hint">New ${esc(t.name)} blocks start at this length. Apply to all sets every ${esc(t.name)} block to it.</p></div>
     <label class="check"><input type="checkbox" id="tAcad" data-f="tAcad"${t.academic ? ' checked' : ''}> Counts as class time</label>
-    <p class="hint">Types that count as class time are added into class time and the class target.</p>
+    <p class="hint">Types that count as class time are added into class time and the class target. Blocks with “Flex” in the name are left out.</p>
     <div class="field"><label for="tNote">Note</label><textarea class="txt note-in" id="tNote" maxlength="${NOTE_MAX}" rows="3" placeholder="Shown when you hover over this type or its blocks" data-f="tNote">${esc(t.note)}</textarea></div>
     <p class="hint">${n} block${n === 1 ? '' : 's'} of this type.</p>
     <div class="btnrow"><button class="btn sm" data-act="addBlockOfType" data-type="${esc(t.id)}">Add a block</button>
@@ -2431,7 +2580,7 @@ function cancelPointer() {
 
 /* ---------- Hover card ----------
    Hovering over (or tabbing to) a block or a type shows what it is and its notes: a calendar block,
-   a tray chip, a type header, or a block or type name in the ledger or Length table. */
+   a tray chip, a type header, or a block or type name in the ledger. */
 const hc = $('#hovercard');
 let hcTimer = null, hcFor = null;
 const TIP_SEL = '.blk[data-item], [data-pal], [data-tipblock], [data-tiptype], .tname[data-type]';
@@ -2459,7 +2608,7 @@ function tipHTML(el) {
   }
   const t = typeOf(m, b.cat);
   return `<div class="hc-title"><span class="dot" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue}"></span>${esc(b.name)}</div>
-    <div class="hc-meta">${esc(t.name)}${t.academic ? '' : ' (not class time)'} · ${meta}</div>
+    <div class="hc-meta">${esc(t.name)}${isClassTime(m, b) ? '' : isFlex(m, b) ? ' (flex, not class time)' : ' (not class time)'} · ${meta}</div>
     ${b.groups.length ? `<div class="hc-meta">For ${esc(forText(m, b))}</div>` : ''}
     ${b.limit ? `<div class="hc-meta">Each student attends ${esc(limitText(b.limit))}</div>` : ''}${own}${note('Block note', b.note)}${note(`${t.name} note`, t.note)}`;
 }
@@ -2596,29 +2745,32 @@ function scheduleCSV(m) {
   }));
   return csv(rows);
 }
+// A block's type in the totals files. Flex is marked, since it isn't in its type's total.
+const totalType = (m, b) => isFlex(m, b) ? 'Flex (not class time)' : typeName(m, b.cat);
 function totalsCSV(m) {
   const G = grpResults(m), t = G.all.t, F = G.all.f, rows = [['Item', 'Type', 'For', 'Attends', 'Week 1 min', 'Week 2 min', 'Two-week min', 'Two-week target', 'Status', 'Block note', 'Type note']];
   const st = s => !s ? '' : s.met ? 'Met' : `${s.short} short`;
   rows.push(['All class time', 'Class time', '', '', plainR(t.w[0].acad), plainR(t.w[1].acad), plainR(t.all.acad), m.classTarget ?? '', st(targetState(m.classTarget, t.all.acad))]);
-  sortedBlocks(m).forEach(b => rows.push([b.name, typeName(m, b.cat), forText(m, b), limitText(b.limit), plainR(t.w[0].blocks[b.id]), plainR(t.w[1].blocks[b.id]), plainR(t.all.blocks[b.id]), b.target ?? '', st(targetState(b.target, t.all.blocks[b.id])), b.note, typeOf(m, b.cat).note]));
+  sortedBlocks(m).forEach(b => rows.push([b.name, totalType(m, b), forText(m, b), limitText(b.limit), plainR(t.w[0].blocks[b.id]), plainR(t.w[1].blocks[b.id]), plainR(t.all.blocks[b.id]), b.target ?? '', st(targetState(b.target, t.all.blocks[b.id])), b.note, typeOf(m, b.cat).note]));
   rows.push(['Passing', 'Passing', '', '', plainR(t.w[0].pass), plainR(t.w[1].pass), plainR(t.all.pass), '', '']);
   if (t.all.free.hi) rows.push(['Free time', 'Free', '', '', plainR(t.w[0].free), plainR(t.w[1].free), plainR(t.all.free), '', '']);
   rows.push(['Transitions (count, not minutes)', 'Transitions', '', '', plainR(F.trans.w[0]), plainR(F.trans.w[1]), plainR(F.trans.all), '', '']);
   rows.push(['Longest run of class blocks', 'Run', '', '', '', '', F.run.n ? `${F.run.n} blocks, ${F.run.span} min${F.run.partial ? ' (some lanes only)' : ''}` : 'None', '', '']);
   return csv(rows);
 }
-// Columns as on the Groups tab. Class time and transitions are given per week too; everything else is two-week.
+// A column for All students, then one for each group. Class time and transitions are given per week too; everything else is two-week.
 function groupsCSV(m) {
   const cols = grpCols(m), rows = [['Item', 'Type', 'Period', ...cols.map(c => c.name)]];
   const add = (item, type, period, get) => rows.push([item, type, period, ...cols.map(c => c.r ? get(c.r) : '')]);
   const periods = [['Week 1', r => r.t.w[0]], ['Week 2', r => r.t.w[1]], ['Two weeks', r => r.t.all]];
   periods.forEach(([p, P]) => add('Class time', 'Class time', p, r => plainR(P(r).acad)));
   m.types.forEach(t => add(t.name, 'Type', 'Two weeks', r => plainR(r.t.all.cats[t.id])));
+  if (m.blocks.some(b => isFlex(m, b))) add('Flex (not class time)', 'Type', 'Two weeks', r => plainR(r.t.all.cats[FLEX_CAT]));
   add('Free time', 'Free', 'Two weeks', r => plainR(r.t.all.free));
   add('Passing', 'Passing', 'Two weeks', r => plainR(r.t.all.pass));
   [['Week 1', r => r.f.trans.w[0]], ['Week 2', r => r.f.trans.w[1]], ['Two weeks', r => r.f.trans.all]].forEach(([p, get]) => add('Transitions (count, not minutes)', 'Transitions', p, r => plainR(get(r))));
   add('Longest run of class blocks', 'Run', 'Two weeks', r => r.f.run.n ? `${r.f.run.n} blocks, ${r.f.run.span} min${r.f.run.partial ? ' (some students only)' : ''}` : 'None');
-  sortedBlocks(m).forEach(b => add(b.name, typeName(m, b.cat), 'Two weeks', r => r.t.all.blocks[b.id] ? plainR(r.t.all.blocks[b.id]) : ''));
+  sortedBlocks(m).forEach(b => add(b.name, totalType(m, b), 'Two weeks', r => r.t.all.blocks[b.id] ? plainR(r.t.all.blocks[b.id]) : ''));
   return csv(rows);
 }
 /* ---------- Saving files ----------
@@ -2652,19 +2804,24 @@ async function saveFile(filename, data, type) {
 }
 /* ---------- Schedule PDF ----------
    Week 1 and Week 2, one US Letter landscape page each, laid out like the Schedule tab and drawn as boxes and text
-   (so it stays sharp and small). The PDF library loads from cdnjs the first time someone asks for a PDF. Its
+   (so it stays sharp and small). The PDF library loads from the web the first time someone asks for a PDF. Its
    built-in font covers Western European text; other characters print as "?". */
-const JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+/* The integrity hash is of dist/jspdf.umd.min.js in the npm package, which both hosts serve as is. The browser won't
+   run a file that doesn't match it, so a changed copy on a host can't run here. Update both together. */
+const JSPDF_URLS = ['https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js'];
+const JSPDF_HASH = 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3';
 let jsPDFLoading = null, pdfBusy = false;
 function loadJsPDF() {
   if (window.jspdf?.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
-  if (!jsPDFLoading) jsPDFLoading = new Promise((ok, fail) => {
+  const from = url => new Promise((ok, fail) => {
     const s = document.createElement('script');
-    s.src = JSPDF_URL; s.async = true; s.crossOrigin = 'anonymous';
+    s.src = url; s.async = true; s.crossOrigin = 'anonymous'; s.integrity = JSPDF_HASH;
     s.onload = () => window.jspdf?.jsPDF ? ok(window.jspdf.jsPDF) : fail(new Error('jsPDF missing'));
-    s.onerror = () => { jsPDFLoading = null; s.remove(); fail(new Error('jsPDF failed to load')); };
+    s.onerror = () => { s.remove(); fail(new Error('jsPDF failed to load')); };
     document.head.appendChild(s);
   });
+  // The second host is tried when the first can't be reached. After a failure on both, the next click tries again.
+  if (!jsPDFLoading) jsPDFLoading = from(JSPDF_URLS[0]).catch(() => from(JSPDF_URLS[1])).catch(e => { jsPDFLoading = null; throw e; });
   return jsPDFLoading;
 }
 const PDF_WINANSI = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
@@ -2761,10 +2918,10 @@ function pdfSeq(doc, m, items, t0, x, cw, top, Y, fit, set, skip = null) {
 }
 function pdfBlock(doc, m, b, start, end, x, y, w, h, fit, set) {
   const deep = b.tone === 1;
-  const edge = hslRgb(b.hue, 45, deep ? 28 : 40), ink = hslRgb(b.hue, 40, deep ? 10 : 17);
-  doc.setFillColor(...hslRgb(b.hue, deep ? 62 : 68, deep ? 66 : 86)); doc.setDrawColor(...edge); doc.setLineWidth(0.6);
+  const edge = hslRgb(b.hue, 45, deep ? 28 : 40), ink = hslRgb(b.hue, 40, deep ? 9 : 17);
+  doc.setFillColor(...hslRgb(b.hue, deep ? 62 : 68, deep ? 70 : 86)); doc.setDrawColor(...edge); doc.setLineWidth(0.6);
   // A block that isn't class time has a dashed edge, as on screen.
-  if (!isAcad(m, b)) doc.setLineDashPattern([2, 1.5], 0);
+  if (!isClassTime(m, b)) doc.setLineDashPattern([2, 1.5], 0);
   doc.roundedRect(x, y, w, h, 1.5, 1.5, 'FD');
   doc.setLineDashPattern([], 0);
   // A block for only some groups gets the corner tab.
@@ -2823,7 +2980,7 @@ function startOverDlg() {
     $('#soGo', d).onclick = () => {
       const fresh = starterModels();
       fresh.forEach((m, i) => normalizeModel(m, fresh.slice(0, i).map(x => x.name)));
-      S.models = fresh; S.activeId = fresh[0].id; S.compare = fresh.slice(0, 2).map(m => m.id);
+      S.models = fresh; S.given = givenAll(fresh); S.check = { day: localDay(), old: [] }; S.activeId = fresh[0].id; S.compare = fresh.slice(0, 2).map(m => m.id);
       S.sel = null; S.view = 'schedule';
       // Undo steps belong to the models that were just replaced.
       undoStack = []; redoStack = [];
@@ -2989,6 +3146,8 @@ function cleanModel(raw, fromStorage = false) {
     };
   });
   const opt = (v, lim) => v == null ? null : fit(v, lim, lim[0]);
+  // Every placement counts, in any lane of any day: a busy real schedule has around 120.
+  let placed = 0;
   const item = (it, inLane) => {
     if (!it || typeof it !== 'object') return null;
     if (it.t === 's' && !inLane && Array.isArray(it.lanes)) {
@@ -2997,6 +3156,7 @@ function cleanModel(raw, fromStorage = false) {
       return lanes.some(l => l.length) ? { id: newId(it.id), t: 's', gap: opt(it.gap, LIM.gap), lanes } : null;
     }
     if (it.t === 'b' && idMap.has(String(it.blockId))) {
+      limit(++placed, MAX.placed, 'placed blocks');
       const note = cleanNote(it.note);
       return { id: newId(it.id), t: 'b', blockId: idMap.get(String(it.blockId)), dur: opt(it.dur, LIM.len), gap: opt(it.gap, LIM.gap), ...(note ? { note } : {}) };
     }
@@ -3028,15 +3188,23 @@ function importDlg() {
     <textarea class="txt" id="iText" aria-label="Paste exported text" placeholder="Or paste exported text here"></textarea>
     <p class="err" id="iErr" hidden></p>
     <div class="dlgbtns"><button class="btn" id="iNo">Cancel</button><button class="btn primary" id="iGo">Import</button></div></div>`, d => {
+    const tooBig = () => { const err = $('#iErr', d); err.hidden = false; err.textContent = `That file is too large. A file can be at most ${MAX.chars / 1e6} MB.`; };
     $('#iNo', d).onclick = () => dlg.close();
-    $('#iFile', d).onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $('#iText', d).value = r.result; }; r.readAsText(f); };
+    $('#iFile', d).onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > MAX.chars) { tooBig(); return; } const r = new FileReader(); r.onload = () => { $('#iText', d).value = r.result; }; r.readAsText(f); };
     $('#iGo', d).onclick = () => {
       const err = $('#iErr', d);
+      if ($('#iText', d).value.length > MAX.chars) { tooBig(); return; }
       try {
         const data = JSON.parse($('#iText', d).value);
         const list = Array.isArray(data?.models) ? data.models : Array.isArray(data) ? data : [data];
         if (list.length > MAX.models) throw new Error(`A file can hold at most ${MAX.models} models.`);
-        const got = list.map(raw => cleanModel(raw));
+        let total = 0;
+        const got = list.map(raw => {
+          const m = cleanModel(raw);
+          walkItems(m, it => { if (it.t === 'b') total++; });
+          if (total > MAX.filePlaced) throw new Error(`A file can hold at most ${MAX.filePlaced.toLocaleString('en-US')} placed blocks.`);
+          return m;
+        });
         if (!got.length) throw new Error('The file has no models in it.');
         got.forEach(m => { normalizeModel(m, modelNames()); S.models.push(m); });
         S.activeId = got[0].id; S.sel = null;
@@ -3054,7 +3222,7 @@ $('#tabs').addEventListener('keydown', e => e.stopPropagation());
 render();
 // If a saved model couldn't be read, leave the saved copy alone until the next edit.
 if (loaded.skipped) toast(`${loaded.skipped} saved model${loaded.skipped > 1 ? 's' : ''} couldn't be read and ${loaded.skipped > 1 ? 'were' : 'was'} left out.`);
-else persist();
+else { persist(); if (synced?.updated) toast('The starting models were updated to the latest version.'); }
 </script>
 </body>
 </html>

@@ -11,7 +11,8 @@ Writes:
                                    published page in its own <!doctype html><html><head>...<body>, so those tags (and
                                    the charset and viewport meta tags it also supplies) are left out.
   dist/preview.html                the same page wrapped the way claude.ai wraps it, to try on this computer.
-dist/ is not kept in git. People who have used the page before keep their own saved models.
+dist/ is not kept in git. People who have used the page before get new versions of the starting models they never
+changed, and keep the rest (see syncStarters in index.html).
 """
 import json
 import pathlib
@@ -21,14 +22,21 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 DIST = ROOT / 'dist'
 
-# The models someone starts with, in this order: (file, name of the model in that file). The first one opens first.
+# The models someone starts with, in this order: (key, file, name of the model in that file). The first one opens first.
+# The key names the schedule. Keep it when a new version of the schedule comes out, even from another file or with
+# another name: the page uses it to replace the copies people have saved and never changed. Give a schedule that is
+# new a new key, and don't use an old key again for something else.
 STARTERS = [
-    ('Hotchkiss_Proposals/h-kiss-status-quo-model.json', "H'kiss Status Quo"),
-    ('Hotchkiss_Proposals/fisher-block-revised.json', '40/80/80'),
-    ('Hotchkiss_Proposals/sisk-block-revised-no-saturday-v3.json', '45/80/80'),
-    ('Hotchkiss_Proposals/sisk-45-70-70-no-saturday.json', '45/70/70'),
-    ('Hotchkiss_Proposals/2-wk-schedule-45-90-blocks.json', '45/45/90'),
+    ('status-quo', 'Hotchkiss_Proposals/h-kiss-status-quo-model.json', "H'kiss Status Quo"),
+    ('40-80-80', 'Hotchkiss_Proposals/fisher-block-revised.json', '40/80/80'),
+    ('45-80-80', 'Hotchkiss_Proposals/sisk-block-revised-no-saturday-v3.json', '45/80/80'),
+    ('45-70-70', 'Hotchkiss_Proposals/sisk-45-70-70-no-saturday.json', '45/70/70'),
+    ('45-45-90', 'Hotchkiss_Proposals/2-wk-schedule-45-90-blocks.json', '45/45/90'),
 ]
+# Every starting model from before the page kept track of versions (2026-12-21), as hashes of its content and its name,
+# with its key above, or "" if it is no longer a starting model. It never needs adding to: copies saved since then
+# carry their own version.
+HISTORY = 'starter-history.json'
 STARTER_FILE = 'starter-models.js'
 STARTER_TAG = f'<script src="{STARTER_FILE}"></script>'
 
@@ -48,7 +56,7 @@ def models_of(path):
 
 def starters():
     out = []
-    for path, name in STARTERS:
+    for _, path, name in STARTERS:
         found = [m for m in models_of(path) if m.get('name') == name]
         if len(found) != 1:
             sys.exit(f'Expected one model named "{name}" in {path}, found {len(found)}. Update STARTERS in build_artifact.py.')
@@ -59,14 +67,16 @@ def starters():
     return out
 
 
-def starter_js(models):
+def starter_js(models, keys, history):
     # Every "<" is written as "<" (the same string in JavaScript; in JSON it only occurs inside strings), so no
     # model text such as "</script>" or "<!--" can end or confuse the script element when this is written into the
     # published page. ASCII only, so the file reads the same in any encoding.
-    payload = json.dumps({'models': models}, ensure_ascii=True, separators=(',', ':')).replace('<', '\\u003c')
+    def js(value):
+        return json.dumps(value, ensure_ascii=True, separators=(',', ':')).replace('<', '\\u003c')
     return ('// The models someone starts with when nothing is saved in their browser. Made by build_artifact.py from '
             'the files in its STARTERS list; edit those and run it again rather than editing this file.\n'
-            f'window.STARTER_MODELS = {payload};\n')
+            f'window.STARTER_MODELS = {js({"keys": keys, "models": models})};\n'
+            f'window.STARTER_HISTORY = {js(history)};\n')
 
 
 def main():
@@ -78,7 +88,10 @@ def main():
         html = re.sub(rf'^{re.escape(tag)}\s*\n?', '', html, count=1, flags=re.M | re.I)
 
     models = starters()
-    js = starter_js(models)
+    keys = [k for k, _, _ in STARTERS]
+    if len(set(keys)) != len(keys) or not all(re.fullmatch(r'[a-z0-9-]{1,40}', k) for k in keys):
+        sys.exit('Each starting model needs its own key, of lowercase letters, digits and hyphens.')
+    js = starter_js(models, keys, json.loads((ROOT / HISTORY).read_text(encoding='utf-8')))
     (ROOT / STARTER_FILE).write_text(js, encoding='utf-8', newline='\n')
 
     if html.count(STARTER_TAG) != 1:

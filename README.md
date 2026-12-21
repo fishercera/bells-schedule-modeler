@@ -8,6 +8,7 @@ A single-page, self-contained HTML tool for modeling and comparing school bell s
 |---|---|
 | `index.html` | The app. |
 | `starter-models.js` | The models the app starts with when nothing is saved in the browser (see [Starting models](#published-version)). Made by `build_artifact.py`; don't edit it by hand. |
+| `starter-history.json` | Hashes of every starting model from before the page tracked versions, so that copies people saved back then can be recognized (see [Starting models](#published-version)). It never needs changing. |
 | `school-models/` | Schedule models for 14 peer schools, as JSON the app can import. Rebuilt from `build_models.py`. See [`school-models/README.md`](school-models/README.md) for the rules and per-school choices. |
 | `Hotchkiss_Proposals/` | Hotchkiss schedule models, also importable JSON: the current schedule (status quo) and four proposals (block waterfall; block waterfall (60-Min); block waterfall with a morning flex; block waterfall minimizing back-to-back class). Each has a 2-hour Co-curricular block (its own type, not class time) starting 5 minutes after the last block on Monday, Tuesday, Thursday and Friday of both weeks. |
 
@@ -31,6 +32,8 @@ Click a split's ≡ tab to open **Split options**. Its lane list shows each lane
 ## Types
 
 Every model has three fixed types, **Class**, **Lunch** and **Other**, which can't be renamed or deleted. A new model starts with only those three. Every other type, including Advisory and Break in older models, belongs to that model and can be renamed or deleted; deleting one moves its blocks to a type you pick (Other by default).
+
+**Flex isn't class time.** A block of a class-time type with "Flex" in its name is left out of class time everywhere: the week and day headers, the Class time panel, targets, Compare, the CSV files and the PDF. Some models have daily flex and some have none, so counting it made their totals uneven. Flex has its own group in the Class time panel, and its blocks have a dashed edge like other blocks that aren't class time.
 
 ## Colors
 
@@ -66,7 +69,7 @@ With nothing tagged, every group's totals equal the totals before groups existed
 
 Compare shows class time (weekly averages, plus the fewest and most times a class block meets in a week) and transitions (the weekly average) and four worst-case measures for all students. Pick the models to compare with the checkboxes at the top; differences are against the first one picked.
 
-**Weekly Average (Total)** (class time and transitions) is the two-week total divided by 2. Minutes are rounded to whole minutes, and transitions show halves, like 43.5. The worst-case measures aren't affected.
+**Weekly Average (Total)** (class time) and **Transitions (Weekly Average)** are the two-week total divided by 2. Class time leaves out flex blocks. Minutes are rounded to whole minutes, and transitions show halves, like 43.5. The worst-case measures aren't affected.
 
 **Weekly Average (Per Class)** (class time) is how many minutes a class meets in an average week: each class block's two-week time divided by 2, averaged over the classes. A class is a class-time block other than a flex block, which isn't a class of its own, so flex time is left out. Saturday classes count at their full scheduled time in this row. Hover over the label for the same note.
 
@@ -124,8 +127,9 @@ Some blocks repeat through the week, but each student is assigned to only some o
 ## Exports, downloads and the PDF
 
 - **Export** gives one model or all models as JSON (to share or re-import with **Import**), the bell schedule and totals as CSV, and totals by student group as CSV. **Copy** works everywhere.
+- **Import limits:** a file can be up to 5 MB and a model up to 1,000 placed blocks (a busy real schedule has about 120), so that an oversized file can't freeze the page.
 - **Download:** on your own computer the browser saves the file at once. In the published version (a claude.ai page) Claude first asks the person to confirm the file name and size; saying no saves nothing.
-- **PDF** (top bar) saves the current model's Week 1 and Week 2 as a two-page US Letter landscape PDF, laid out like the Schedule tab and showing the whole schedule. It shows each week's class time, passing and Free time, each day's class time and hours, and every block with its times, colors, split lanes and group or "1/wk" labels. The PDF maker (jsPDF) loads from cdnjs the first time, so it needs an internet connection. Characters outside its font, such as emoji, print as "?".
+- **PDF** (top bar) saves the current model's Week 1 and Week 2 as a two-page US Letter landscape PDF, laid out like the Schedule tab and showing the whole schedule. It shows each week's class time, passing and Free time, each day's class time and hours, and every block with its times, colors, split lanes and group or "1/wk" labels. The PDF maker (jsPDF 4.2.1) loads from jsDelivr, or cdnjs if that fails, the first time, so it needs an internet connection. The page only runs a copy that matches its integrity hash; to change the version, update `JSPDF_URLS` and `JSPDF_HASH` together. Characters outside its font, such as emoji, print as "?".
 - **Print** appears only on your own computer: a published claude.ai page can't open the print dialog. Use **PDF** there instead.
 
 ## Published version
@@ -133,7 +137,10 @@ Some blocks repeat through the week, but each student is assigned to only some o
 The modeler is published as a claude.ai page: <https://claude.ai/artifact/VbB7uEsZZxXeVuoUnfYb13>. It's private until it is shared from the page's Share menu.
 
 - **Saving:** each person's schedules are saved in their own browser, as with `index.html`. Nobody sees anyone else's, and a private window or cleared site data starts over, so keep downloaded JSON files as backups. To share a model, download its JSON from Export and send it; the other person uses Import.
-- **Starting models:** someone opening it for the first time starts with five models, in this order: H'kiss Status Quo, 40/80/80, 45/80/80, 45/70/70 and 45/45/90. `index.html` on this computer starts with the same five, from `starter-models.js`. The other Hotchkiss proposals and peer schools are still in the repo to Import. The two built-in samples appear only if `starter-models.js` is missing or can't be read. People who have used it before keep their own saved models, even after an update. To pick up updated starting models they can Import the new files, or use **Start over**, which replaces every model saved in their browser with the current starting models (after offering to download them all first).
+- **Starting models:** someone opening it for the first time starts with five models, in this order: H'kiss Status Quo, 40/80/80, 45/80/80, 45/70/70 and 45/45/90. `index.html` on this computer starts with the same five, from `starter-models.js`. The other Hotchkiss proposals and peer schools are still in the repo to Import. The two built-in samples appear only if `starter-models.js` is missing or can't be read.
+- **Updates for returning visitors:** each time the page loads, it brings the starting models saved in that browser up to date. One the person never changed is replaced by the current version, or removed if it's no longer a starting model. One they changed is kept, and so is anything they made or imported. A new starting model is added; one they deleted stays deleted.
+- **Out-of-date note:** at most once a day, the page checks whether any starting model there is an older version. After the update above, that can only be one the person changed. If so, a note at the top says it's out of date and that **Start over** gets the latest. Start over replaces every model in that browser, after offering to download them first. Renaming a changed model makes it the person's own: the note goes away, and the current version is added beside it when the page next loads.
+- **Keys:** each entry in `STARTERS` in `build_artifact.py` has a key. Keep the key when you publish a new version of a schedule, even from another file or under another name, so that people's unchanged copies are replaced.
 - **Downloads:** the page is published with the `downloads` capability, so Download and PDF work there through Claude's save prompt for people signed in to Claude. People who aren't signed in (or are in a private window) don't get the save prompt, so those buttons are hidden for them; Copy in Export still works. Print is not available there.
 
 ### Updating it
