@@ -65,9 +65,11 @@ Compare shows class time and transitions (each with the weekly average, then Wee
 
 **Weekly Average (Total)** (class time and transitions) is the two-week total divided by 2. Minutes are rounded to whole minutes, and transitions show halves, like 43.5. The worst-case measures aren't affected.
 
-**Weekly Average (Per Class)** (class time) is how many minutes a class meets in an average week: each class block's two-week time divided by 2, averaged over the classes. A class is a class-time block other than a flex block, which isn't a class of its own, so flex time is left out. Saturday classes count at their full scheduled time here. Hover over the label for the same note.
+**Weekly Average (Per Class)** (class time) is how many minutes a class meets in an average week: each class block's two-week time divided by 2, averaged over the classes. A class is a class-time block other than a flex block, which isn't a class of its own, so flex time is left out. Saturday classes count at their full scheduled time in this row. Hover over the label for the same note.
 
-**Adjusted for No Class Saturdays** (under the class time average) is the weekly average class time with Saturday class time counted at 40%. Around 60% of Saturdays in a year have no classes or other blocks, so a Saturday's scheduled time overstates what students get. The adjusted figure takes 60% of both Saturdays' class time off the two-week total, then halves it. A model with no Saturday classes shows the same number as its weekly average.
+**Adjusted for No Class Saturdays (Total)** is the weekly average class time with Saturday class time counted at 40%. Around 60% of Saturdays in a year have no classes or other blocks, so a Saturday's scheduled time overstates what students get. The adjusted figure takes 60% of both Saturdays' class time off the two-week total, then halves it. A model with no Saturday classes shows the same number as its weekly average.
+
+**Adjusted for No Class Saturdays (Per Class)** is Weekly Average (Per Class) with each class's Saturday minutes counted at 40%: 60% of a class's minutes on the two Saturdays come off its two-week time, then the classes are averaged as above. A model with no Saturday classes shows the same number as Weekly Average (Per Class).
 
 **Transitions** are the times in a student's path that one block ends and another begins. Passing time and breaks are ignored: the gap between two blocks doesn't matter, and a block whose type is named Break isn't counted as a block, so "Block A, Break, Block B" is one transition, A to B. Any block with "Flex" in its name is skipped too, whatever its type, because in flex time a student either stays in the class next to it or has free time: "Block F, Flex, Block B" is one transition, F to B.
 

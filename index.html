@@ -733,13 +733,31 @@ const SAT_SHARE = 0.4;
 const half = (r, whole) => { const h = v => whole ? Math.round(v / 2) : v / 2; return { lo: h(r.lo), hi: h(r.hi) }; };
 /* The average class: the weekly average minutes of each class block, averaged over the classes. A class is a
    class-time block that isn't a flex (a flex isn't a class of its own) and that a student has. n: how many classes. */
-function perClassAvg(m, t) {
+function perClassAvg(m, t, satAdj = false) {
   const ids = m.blocks.filter(b => isAcad(m, b) && !isFlex(m, b) && (t.all.blocks[b.id]?.hi ?? 0) > 0).map(b => b.id);
   if (!ids.length) return { lo: 0, hi: 0, n: 0 };
-  const avg = k => Math.round(ids.reduce((a, id) => a + t.all.blocks[id][k], 0) / ids.length / 2);
+  const sat = satAdj ? satBlocks(m) : {};
+  // With satAdj, 60% of each class's Saturday minutes come off its two-week time (SAT_SHARE).
+  const mins = (id, k) => Math.max(0, t.all.blocks[id][k] - (sat[id]?.[k] ?? 0) * (1 - SAT_SHARE));
+  const avg = k => Math.round(ids.reduce((a, id) => a + mins(id, k), 0) / ids.length / 2);
   return { lo: avg('lo'), hi: avg('hi'), n: ids.length };
 }
+// Each block's minutes on the two Saturdays (days 6 and 13), lowest to highest over the grade groups that have it.
+function satBlocks(m) {
+  const per = sumViews(m).map(v => {
+    const o = {};
+    [6, 13].forEach(d => { const b = dayStats(m, d, v).blocks; for (const id in b) { const r = o[id] || (o[id] = R()); r.lo += b[id].lo; r.hi += b[id].hi; } });
+    return o;
+  });
+  const out = {};
+  new Set(per.flatMap(o => Object.keys(o))).forEach(id => {
+    const have = per.filter(o => o[id]);
+    out[id] = { lo: Math.min(...have.map(o => o[id].lo)), hi: Math.max(...have.map(o => o[id].hi)) };
+  });
+  return out;
+}
 const PCLASS_HELP = 'How many minutes a class meets in an average week: each class block\'s two-week time divided by 2, averaged over all the classes. A class is a class-time block, except a flex block, which isn\'t a class of its own; its time is left out. Saturday classes count at their full scheduled time.';
+const SAT_PCLASS_HELP = `The weekly average per class, with the minutes each class has on a Saturday counted at ${Math.round(SAT_SHARE * 100)}% of the time scheduled, because around ${Math.round((1 - SAT_SHARE) * 100)}% of Saturdays in a year have no classes or other blocks. Classes are counted as in Weekly Average (Per Class). A model with no Saturday classes is the same as that row.`;
 const WAVG_HELP = 'The two-week total divided by 2: what an average week comes to. Week 1 and Week 2 are below.';
 function satAdjusted(t) {
   const sat = [6, 13].map(d => t.days[d] || R());
@@ -1703,7 +1721,7 @@ function renderCompareSummary(c, ms, pick) {
   c.innerHTML = `<div class="cmp">${pick}
     <div class="tablewrap"><table class="lt"><thead><tr><th class="stick">${unitLabel() === 'min' ? 'Minutes' : 'Hours'}</th>${ms.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>
       ${head('Class time')}
-      ${timeRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average (Total)</span>`, i => half(acad(null, i), true))}${timeRow(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays</span>`, i => half(satAdjusted(GR[i].all.t), true))}${timeRow(`<span class="help" title="${esc(PCLASS_HELP)}">Weekly Average (Per Class)</span>`, i => perClassAvg(ms[i], GR[i].all.t))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
+      ${timeRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average (Total)</span>`, i => half(acad(null, i), true))}${timeRow(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays (Total)</span>`, i => half(satAdjusted(GR[i].all.t), true))}${timeRow(`<span class="help" title="${esc(PCLASS_HELP)}">Weekly Average (Per Class)</span>`, i => perClassAvg(ms[i], GR[i].all.t))}${timeRow(`<span class="help" title="${esc(SAT_PCLASS_HELP)}">Adjusted for No Class Saturdays (Per Class)</span>`, i => perClassAvg(ms[i], GR[i].all.t, true))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
       ${head(`<span class="help" title="${esc(TRANS_HELP)}">Transitions</span>`)}
       ${countRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average (Total)</span>`, i => half(trans(null, i)))}${countRow('Week 1', i => trans(0, i))}${countRow('Week 2', i => trans(1, i))}
       ${head('Worst case for any student')}
