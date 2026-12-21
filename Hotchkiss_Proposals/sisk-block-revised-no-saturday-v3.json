@@ -4,7 +4,7 @@
   "models": [
     {
       "id": "xjtsiwiwd",
-      "name": "Sisk Block Revised 45/80 Block",
+      "name": "45/80 Block",
       "passing": 5,
       "defaultStart": 485,
       "classTarget": null,
