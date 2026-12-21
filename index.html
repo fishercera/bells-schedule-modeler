@@ -735,6 +735,14 @@ function totals(m, v = null) {
   t.days = dayS.map((s, d) => dayClass(m, s, t, d));
   return t;
 }
+/* Around 60% of Saturdays in a year have no classes or other blocks, so a Saturday's blocks count at 40% of their
+   scheduled time. Two-week class time with that adjustment: the two Saturdays (days 6 and 13) are cut to 40%. */
+const SAT_SHARE = 0.4;
+function satAdjusted(t) {
+  const sat = [6, 13].map(d => t.days[d] || R());
+  const cut = k => Math.round((sat[0][k] + sat[1][k]) * (1 - SAT_SHARE));
+  return { lo: Math.max(0, t.all.acad.lo - cut('lo')), hi: Math.max(0, t.all.acad.hi - cut('hi')) };
+}
 /* ---------- Transitions and runs (pure) ----------
    A student is in one lane of each split, so both are worked out over every path through a day, and a split
    gives the lowest and highest a student can get.
@@ -1676,6 +1684,7 @@ function renderCompare(c) {
 }
 /* The short Compare view: class time (two-week total first, then each week) and the four worst-case Summary measures
    (summaryStats), for all students. Differences compare each model with the first one picked. */
+const SAT_HELP = `Around ${Math.round((1 - SAT_SHARE) * 100)}% of Saturdays in a year have no classes or other blocks, so class time on a Saturday is counted at ${Math.round(SAT_SHARE * 100)}% of the time scheduled. This is the two-week class time with both Saturdays counted that way. A model with no Saturday classes is the same as its two-week total.`;
 const GAP_HELP = 'The most calendar days any student goes between two meetings of the same class. The two weeks repeat, so Week 2 runs on into Week 1. A class students attend only some meetings of is counted with the meetings skipped that leave the longest gap. Flex blocks are left out.';
 const SEQ_HELP = `Class blocks are consecutive when they are on the same day with no other kind of block between them and no more than ${SEQ_BREAK} minutes of passing. A flex block counts as part of the class it is next to.`;
 const LRUN_HELP = `The longest stretch of consecutive class blocks any student has, from the first one's start to the last one's end. ${SEQ_HELP}`;
@@ -1714,7 +1723,7 @@ function renderCompareSummary(c, ms, pick) {
   c.innerHTML = `<div class="cmp">${pick}
     <div class="tablewrap"><table class="lt"><thead><tr><th class="stick">${unitLabel() === 'min' ? 'Minutes' : 'Hours'}</th>${ms.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>
       ${head('Class time')}
-      ${timeRow('Two-week total', i => acad(null, i))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
+      ${timeRow('Two-week total', i => acad(null, i))}${timeRow(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays</span>`, i => satAdjusted(GR[i].all.t))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
       ${head(`<span class="help" title="${esc(TRANS_HELP)}">Transitions</span>`)}
       ${countRow('Two-week total', i => trans(null, i))}${countRow('Week 1', i => trans(0, i))}${countRow('Week 2', i => trans(1, i))}
       ${head('Worst case for any student')}
@@ -1802,6 +1811,7 @@ function renderCompareDetail(c, ms, pick) {
     <div class="tablewrap"><table class="lt"><thead><tr><th class="stick">${unitLabel() === 'min' ? 'Minutes' : 'Hours'}</th>${ms.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>
       ${head('Class time')}
       ${rowsFor('Week 1', (i, r) => z(r.t.w[0].acad))}${rowsFor('Week 2', (i, r) => z(r.t.w[1].acad))}${rowsFor('Two-week total', (i, r) => z(r.t.all.acad))}
+      ${rowsFor(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays</span>`, (i, r) => satAdjusted(r.t))}
       ${targetRows}
       ${head('Time by type')}${catRows.join('')}
       ${shown((i, r) => r.t.all.free) ? rowsFor(`<span class="help" title="${esc(FREE_HELP)}">Free time</span>, two-week`, (i, r) => r.t.all.free) : ''}

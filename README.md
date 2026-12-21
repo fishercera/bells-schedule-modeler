@@ -63,6 +63,8 @@ With nothing tagged, every group's totals equal the totals before groups existed
 
 The **Summary / Detailed** switch at the start of the Compare bar picks the view, and the browser remembers it. **Detailed** shows every total. **Summary** shows class time and transitions (each with the two-week total, then Week 1 and Week 2) and four worst-case measures for all students.
 
+**Adjusted for No Class Saturdays** (in both views, under the class time total) is the two-week class time with Saturday class time counted at 40%. Around 60% of Saturdays in a year have no classes or other blocks, so a Saturday's scheduled time overstates what students get. The adjusted figure takes 60% of both Saturdays' class time off the two-week total. A model with no Saturday classes shows the same number as its total.
+
 **Transitions** (in both views) are the times in a student's path that one block ends and another begins. Passing time and breaks are ignored: the gap between two blocks doesn't matter, and a block whose type is named Break isn't counted as a block, so "Block A, Break, Block B" is one transition, A to B. Any block with "Flex" in its name is skipped too, whatever its type, because in flex time a student either stays in the class next to it or has free time: "Block F, Flex, Block B" is one transition, F to B.
 
 For the worst-case measures, each student is one of the grade groups and is in one lane of each split, and the worst any of them has is shown:
