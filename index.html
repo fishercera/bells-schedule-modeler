@@ -738,6 +738,9 @@ function totals(m, v = null) {
 /* Around 60% of Saturdays in a year have no classes or other blocks, so a Saturday's blocks count at 40% of their
    scheduled time. Two-week class time with that adjustment: the two Saturdays (days 6 and 13) are cut to 40%. */
 const SAT_SHARE = 0.4;
+// The average of the two weeks: half the two-week total. Minutes are rounded to whole minutes; counts keep their halves.
+const half = (r, whole) => { const h = v => whole ? Math.round(v / 2) : v / 2; return { lo: h(r.lo), hi: h(r.hi) }; };
+const WAVG_HELP = 'The two-week total divided by 2: what an average week comes to. Week 1 and Week 2 are below.';
 function satAdjusted(t) {
   const sat = [6, 13].map(d => t.days[d] || R());
   const cut = k => Math.round((sat[0][k] + sat[1][k]) * (1 - SAT_SHARE));
@@ -1682,9 +1685,9 @@ function renderCompare(c) {
   if (S.cmpMode === 'summary') { renderCompareSummary(c, ms, pick); return; }
   renderCompareDetail(c, ms, pick);
 }
-/* The short Compare view: class time (two-week total first, then each week) and the four worst-case Summary measures
+/* The short Compare view: class time (weekly average first, then each week) and the four worst-case Summary measures
    (summaryStats), for all students. Differences compare each model with the first one picked. */
-const SAT_HELP = `Around ${Math.round((1 - SAT_SHARE) * 100)}% of Saturdays in a year have no classes or other blocks, so class time on a Saturday is counted at ${Math.round(SAT_SHARE * 100)}% of the time scheduled. This is the two-week class time with both Saturdays counted that way. A model with no Saturday classes is the same as its two-week total.`;
+const SAT_HELP = `Around ${Math.round((1 - SAT_SHARE) * 100)}% of Saturdays in a year have no classes or other blocks, so class time on a Saturday is counted at ${Math.round(SAT_SHARE * 100)}% of the time scheduled. This is the weekly average class time with both Saturdays counted that way. A model with no Saturday classes is the same as its weekly average.`;
 const GAP_HELP = 'The most calendar days any student goes between two meetings of the same class. The two weeks repeat, so Week 2 runs on into Week 1. A class students attend only some meetings of is counted with the meetings skipped that leave the longest gap. Flex blocks are left out.';
 const SEQ_HELP = `Class blocks are consecutive when they are on the same day with no other kind of block between them and no more than ${SEQ_BREAK} minutes of passing. A flex block counts as part of the class it is next to.`;
 const LRUN_HELP = `The longest stretch of consecutive class blocks any student has, from the first one's start to the last one's end. ${SEQ_HELP}`;
@@ -1723,9 +1726,9 @@ function renderCompareSummary(c, ms, pick) {
   c.innerHTML = `<div class="cmp">${pick}
     <div class="tablewrap"><table class="lt"><thead><tr><th class="stick">${unitLabel() === 'min' ? 'Minutes' : 'Hours'}</th>${ms.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>
       ${head('Class time')}
-      ${timeRow('Two-week total', i => acad(null, i))}${timeRow(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays</span>`, i => satAdjusted(GR[i].all.t))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
+      ${timeRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average</span>`, i => half(acad(null, i), true))}${timeRow(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays</span>`, i => half(satAdjusted(GR[i].all.t), true))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
       ${head(`<span class="help" title="${esc(TRANS_HELP)}">Transitions</span>`)}
-      ${countRow('Two-week total', i => trans(null, i))}${countRow('Week 1', i => trans(0, i))}${countRow('Week 2', i => trans(1, i))}
+      ${countRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average</span>`, i => half(trans(null, i)))}${countRow('Week 1', i => trans(0, i))}${countRow('Week 2', i => trans(1, i))}
       ${head('Worst case for any student')}
       ${row('Longest Gap', GAP_HELP, (s, i) => s.gap.names.length ? `${days(s.gap.days)}${which(s.gap.names)}${nDelta(i, k => SM[k].gap.days, days)}` : '–')}
       ${row('Longest Run', LRUN_HELP, (s, i) => s.run.n ? `${mins(s.run.span)}<span class="delta">${cls(s.run.n)}</span>${nDelta(i, k => SM[k].run.span, mins)}` : '–')}
@@ -1810,14 +1813,14 @@ function renderCompareDetail(c, ms, pick) {
     <div class="minis">${ms.map((m, i) => `<div class="mini"><h3>${esc(m.name)}</h3>${miniHTML(m, lo, hi)}<span class="hint">${fmtR(T[i].all.acad)} ${unitLabel()} class time over two weeks</span></div>`).join('')}</div>
     <div class="tablewrap"><table class="lt"><thead><tr><th class="stick">${unitLabel() === 'min' ? 'Minutes' : 'Hours'}</th>${ms.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>
       ${head('Class time')}
-      ${rowsFor('Week 1', (i, r) => z(r.t.w[0].acad))}${rowsFor('Week 2', (i, r) => z(r.t.w[1].acad))}${rowsFor('Two-week total', (i, r) => z(r.t.all.acad))}
-      ${rowsFor(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays</span>`, (i, r) => satAdjusted(r.t))}
+      ${rowsFor('Week 1', (i, r) => z(r.t.w[0].acad))}${rowsFor('Week 2', (i, r) => z(r.t.w[1].acad))}${rowsFor(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average</span>`, (i, r) => half(z(r.t.all.acad), true))}
+      ${rowsFor(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays</span>`, (i, r) => half(satAdjusted(r.t), true))}
       ${targetRows}
       ${head('Time by type')}${catRows.join('')}
       ${shown((i, r) => r.t.all.free) ? rowsFor(`<span class="help" title="${esc(FREE_HELP)}">Free time</span>, two-week`, (i, r) => r.t.all.free) : ''}
       ${rowsFor('Passing, two-week', (i, r) => r.t.all.pass)}
       ${head('<span class="help" title="' + esc(TRANS_HELP) + '">Transitions</span>')}
-      ${rowsFor('Week 1', (i, r) => r.f.trans.w[0], { count: true })}${rowsFor('Week 2', (i, r) => r.f.trans.w[1], { count: true })}${rowsFor('Two-week total', (i, r) => r.f.trans.all, { count: true })}
+      ${rowsFor('Week 1', (i, r) => r.f.trans.w[0], { count: true })}${rowsFor('Week 2', (i, r) => r.f.trans.w[1], { count: true })}${rowsFor(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average</span>`, (i, r) => half(r.f.trans.all), { count: true })}
       ${runRows}
       ${head('Named blocks, two-week total')}${byType.map(x => sub(x.name) + x.rows.map(g => rowsFor(esc(g.name), (i, r) => byKey(i, g.key, r.t.all))).join('')).join('')}
     </tbody></table></div>
