@@ -36,6 +36,13 @@
           "len": 15,
           "academic": false,
           "note": ""
+        },
+        {
+          "id": "xvj92536h",
+          "name": "Co-curricular",
+          "len": 90,
+          "academic": false,
+          "note": ""
         }
       ],
       "groups": [
@@ -263,6 +270,18 @@
             "xo4vzcsgt"
           ],
           "limit": null
+        },
+        {
+          "id": "x7me92smy",
+          "name": "Co-curricular",
+          "cat": "xvj92536h",
+          "len": 90,
+          "hue": 52,
+          "tone": 1,
+          "target": null,
+          "note": "",
+          "groups": [],
+          "limit": null
         }
       ],
       "days": [
@@ -339,6 +358,13 @@
               "blockId": "x2xqtl4h0",
               "dur": 80,
               "gap": null
+            },
+            {
+              "id": "xrdpb6ujb",
+              "t": "b",
+              "blockId": "x7me92smy",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -458,6 +484,13 @@
               "blockId": "xejewm86m",
               "dur": 45,
               "gap": null
+            },
+            {
+              "id": "x1jemicei",
+              "t": "b",
+              "blockId": "x7me92smy",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -530,6 +563,13 @@
               "blockId": "xq7qtgp95",
               "dur": 80,
               "gap": null
+            },
+            {
+              "id": "xmur451f9",
+              "t": "b",
+              "blockId": "x7me92smy",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -609,6 +649,13 @@
               "blockId": "x6m6yl1e8",
               "dur": 80,
               "gap": null
+            },
+            {
+              "id": "xfuihued0",
+              "t": "b",
+              "blockId": "x7me92smy",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -689,6 +736,13 @@
               "blockId": "x2xqtl4h0",
               "dur": 80,
               "gap": null
+            },
+            {
+              "id": "xbfwpyz3n",
+              "t": "b",
+              "blockId": "x7me92smy",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -808,6 +862,13 @@
               "blockId": "xn1p7ubjf",
               "dur": 45,
               "gap": null
+            },
+            {
+              "id": "xbnhilzrx",
+              "t": "b",
+              "blockId": "x7me92smy",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -880,6 +941,13 @@
               "blockId": "xq7qtgp95",
               "dur": 80,
               "gap": null
+            },
+            {
+              "id": "x9t4fh4ly",
+              "t": "b",
+              "blockId": "x7me92smy",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -959,6 +1027,13 @@
               "blockId": "x6m6yl1e8",
               "dur": 80,
               "gap": null
+            },
+            {
+              "id": "xk267zbam",
+              "t": "b",
+              "blockId": "x7me92smy",
+              "dur": null,
+              "gap": 30
             }
           ]
         },

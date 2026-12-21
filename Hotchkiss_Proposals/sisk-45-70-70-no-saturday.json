@@ -36,6 +36,13 @@
           "len": 10,
           "academic": false,
           "note": ""
+        },
+        {
+          "id": "xzd3ed0r6",
+          "name": "Co-curricular",
+          "len": 90,
+          "academic": false,
+          "note": ""
         }
       ],
       "groups": [
@@ -339,6 +346,18 @@
           "name": "Class Meeting",
           "cat": "other",
           "len": 30,
+          "hue": 240,
+          "tone": 1,
+          "target": null,
+          "note": "",
+          "groups": [],
+          "limit": null
+        },
+        {
+          "id": "xdqqrhxf3",
+          "name": "Co-curricular",
+          "cat": "xzd3ed0r6",
+          "len": 90,
           "hue": 52,
           "tone": 1,
           "target": null,
@@ -449,6 +468,13 @@
               "blockId": "xtxceqqw3",
               "dur": 45,
               "gap": null
+            },
+            {
+              "id": "xak6ko8qu",
+              "t": "b",
+              "blockId": "xdqqrhxf3",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -568,6 +594,13 @@
               "blockId": "xdulzenz0",
               "dur": 70,
               "gap": null
+            },
+            {
+              "id": "xzgwouuok",
+              "t": "b",
+              "blockId": "xdqqrhxf3",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -654,6 +687,13 @@
               "blockId": "xgudwy0qj",
               "dur": 20,
               "gap": 0
+            },
+            {
+              "id": "x82zann9v",
+              "t": "b",
+              "blockId": "xdqqrhxf3",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -747,6 +787,13 @@
               "blockId": "xuvngb5p9",
               "dur": 20,
               "gap": 0
+            },
+            {
+              "id": "xmeoanbvm",
+              "t": "b",
+              "blockId": "xdqqrhxf3",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -855,6 +902,13 @@
               "blockId": "xtxceqqw3",
               "dur": 45,
               "gap": null
+            },
+            {
+              "id": "xbtrgndyj",
+              "t": "b",
+              "blockId": "xdqqrhxf3",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -974,6 +1028,13 @@
               "blockId": "xdulzenz0",
               "dur": 70,
               "gap": null
+            },
+            {
+              "id": "xq6fxt2fk",
+              "t": "b",
+              "blockId": "xdqqrhxf3",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -1060,6 +1121,13 @@
               "blockId": "xgudwy0qj",
               "dur": 20,
               "gap": 0
+            },
+            {
+              "id": "xvqattxwj",
+              "t": "b",
+              "blockId": "xdqqrhxf3",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -1153,6 +1221,13 @@
               "blockId": "xuvngb5p9",
               "dur": 20,
               "gap": 0
+            },
+            {
+              "id": "xhno9k2b8",
+              "t": "b",
+              "blockId": "xdqqrhxf3",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
