@@ -60,7 +60,7 @@ With nothing tagged, every group's totals equal the totals before groups existed
 
 ## Compare
 
-Compare shows class time (weekly averages) and transitions (the weekly average, then Week 1 and Week 2) and four worst-case measures for all students. Pick the models to compare with the checkboxes at the top; differences are against the first one picked.
+Compare shows class time (weekly averages, plus the fewest and most times a class block meets in a week) and transitions (the weekly average, then Week 1 and Week 2) and four worst-case measures for all students. Pick the models to compare with the checkboxes at the top; differences are against the first one picked.
 
 **Weekly Average (Total)** (class time and transitions) is the two-week total divided by 2. Minutes are rounded to whole minutes, and transitions show halves, like 43.5. The worst-case measures aren't affected.
 
