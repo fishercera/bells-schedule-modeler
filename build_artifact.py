@@ -28,7 +28,7 @@ STARTERS = [
     ('Hotchkiss_Proposals/hyland-2-week.json', 'Hyland Two-Week'),
     ('Hotchkiss_Proposals/hyland-2-week.json', 'Hyland Two-Week (Sat Classes)'),
     ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Block Revised (Sat Classes)'),
-    ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Block Revised (No Saturday)'),
+    ('Hotchkiss_Proposals/sisk-block-revised-no-saturday-v3.json', 'Sisk Block Revised (No Saturday)'),
     ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Traditional Revised (Sat Classes)'),
     ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Traditional Revised (No Saturday)'),
     ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Block Hill-Style (No Saturday)'),
