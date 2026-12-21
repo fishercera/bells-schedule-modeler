@@ -82,7 +82,7 @@
    "blocks": [
     {
      "id": "xyslu3fds",
-     "name": "Block 1",
+     "name": "Block A",
      "cat": "class",
      "len": 45,
      "hue": 212,
@@ -93,7 +93,7 @@
     },
     {
      "id": "xtsm34mfp",
-     "name": "Block 2",
+     "name": "Block B",
      "cat": "class",
      "len": 45,
      "hue": 158,
@@ -104,7 +104,7 @@
     },
     {
      "id": "x8nu899qr",
-     "name": "Block 3",
+     "name": "Block C",
      "cat": "class",
      "len": 45,
      "hue": 32,
@@ -115,7 +115,7 @@
     },
     {
      "id": "xor73z7cp",
-     "name": "Block 4",
+     "name": "Block D",
      "cat": "class",
      "len": 45,
      "hue": 340,
@@ -126,7 +126,7 @@
     },
     {
      "id": "xo3zn5do1",
-     "name": "Block 5",
+     "name": "Block E",
      "cat": "class",
      "len": 45,
      "hue": 268,
@@ -214,7 +214,7 @@
     },
     {
      "id": "x3uexsa6n",
-     "name": "Block 6",
+     "name": "Block F",
      "cat": "class",
      "len": 45,
      "hue": 130,
