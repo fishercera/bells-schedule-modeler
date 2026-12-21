@@ -24,7 +24,7 @@ DIST = ROOT / 'dist'
 # The models someone starts with, in this order: (file, name of the model in that file). The first one opens first.
 STARTERS = [
     ('Hotchkiss_Proposals/h-kiss-status-quo-model.json', "H'kiss Status Quo"),
-    ('Hotchkiss_Proposals/fisher-block-revised.json', '40/80 Block'),
+    ('Hotchkiss_Proposals/fisher-block-revised.json', 'Block 40/80/80'),
     ('Hotchkiss_Proposals/sisk-block-revised-no-saturday-v3.json', '45/80 Block'),
     ('Hotchkiss_Proposals/sisk-45-70-70-no-saturday.json', 'Block 45/70/70'),
     ('Hotchkiss_Proposals/2-wk-schedule-45-90-blocks.json', 'Block 45/45/90'),
