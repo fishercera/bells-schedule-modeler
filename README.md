@@ -32,6 +32,10 @@ Click a split's ≡ tab to open **Split options**. Its lane list shows each lane
 
 Every model has three fixed types, **Class**, **Lunch** and **Other**, which can't be renamed or deleted. A new model starts with only those three. Every other type, including Advisory and Break in older models, belongs to that model and can be renamed or deleted; deleting one moves its blocks to a type you pick (Other by default).
 
+## Colors
+
+A block's color is one of 24: 12 hues, each in a light and a deep tone. The color picker in the block editor shows the light row above the deep row. A new block takes the first color the model hasn't used. In the starting models, a block name has the same color in every model, and no two blocks in a model share a color. Block 1-7 (and A-F) are light, and "1 Flex" to "7 Flex" are the deep tone of their class block's hue. The tone is saved in the model file as `tone` (0 light, 1 deep); a file without it opens as light.
+
 ## Student groups
 
 Some blocks are only for some students, such as a Senior class meeting or Prep Human Development. Each model has its own student groups, listed in the **Student groups** panel:

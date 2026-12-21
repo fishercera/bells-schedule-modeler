@@ -24,6 +24,7 @@
   --f-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
   --f-data: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
+[data-tone="1"] { --blk-s: 62%; --blk-l: 66%; --blk-edge-l: 28%; --blk-ink-l: 10%; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --paper: #0f1917;  --sheet: #17231f;  --sunk: #13201c;
   --ink: #e3eeea;    --muted: #93aca5;  --rule: #2a3b36;  --rule-strong: #3f5650;
@@ -46,6 +47,8 @@
   --shadow: 0 6px 20px rgba(0, 0, 0, .5);
   color-scheme: dark;
 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-tone="1"] { --blk-s: 50%; --blk-l: 38%; --blk-edge-l: 72%; --blk-ink-l: 96%; } }
+:root[data-theme="dark"] [data-tone="1"] { --blk-s: 50%; --blk-l: 38%; --blk-edge-l: 72%; --blk-ink-l: 96%; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
@@ -271,6 +274,9 @@ body.sizing, body.sizing * { cursor: ns-resize !important; }
 .ledger tr.sub td { font-weight: 700; }
 .ledger td.n { font-family: var(--f-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dot { --h: 200; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; background: hsl(var(--h) 55% 50%); }
+.dot[data-tone="1"] { background: hsl(var(--h) 60% 34%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dot[data-tone="1"] { background: hsl(var(--h) 55% 70%); } }
+:root[data-theme="dark"] .dot[data-tone="1"] { background: hsl(var(--h) 55% 70%); }
 .meter { height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; margin-top: 2px; }
 .meter i { display: block; height: 100%; background: var(--ok); }
 .meter.short i { background: var(--warn); }
@@ -466,7 +472,7 @@ const bag = () => Object.create(null);
 const safeId = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v);
 
 /* ---------- Model construction ---------- */
-const mkBlock = (name, cat, len, hue, target = null) => ({ id: uid(), name, cat, len, hue, target, note: '', groups: [], limit: null });
+const mkBlock = (name, cat, len, hue, target = null) => ({ id: uid(), name, cat, len, hue, tone: 0, target, note: '', groups: [], limit: null });
 const mkTypes = (lens = {}) => BUILTIN.map(t => ({ ...t, len: lens[t.id] ?? t.len, note: '' }));
 const mkGroups = () => DEFAULT_GROUPS.map(name => ({ id: uid(), name, grade: true }));
 const mkItem = (blockId, dur = null, gap = null) => ({ id: uid(), t: 'b', blockId, dur, gap });
@@ -1399,7 +1405,7 @@ function renderLeft() {
   if (S.fold.left) {
     $('#left').innerHTML = `<div class="colbar">${colBtn('left')}</div>
       <div class="mini-tray">${typeGroups(m).map(g => `<div class="mgrp" role="group" aria-label="${esc(g.name)} blocks"><span class="mtype">${esc(g.name.slice(0, 4))}</span>
-        ${g.blocks.map(b => `<div class="mchip${S.sel?.kind === 'block' && S.sel.id === b.id ? ' on' : ''}" style="--h:${b.hue}" ${isAcad(m, b) ? '' : 'data-noncat'} data-pal="${esc(b.id)}" role="button" tabindex="0" aria-label="${esc(b.name)}, ${esc(g.name)}">${esc(shortName(b.name))}</div>`).join('')}</div>`).join('')}</div>`;
+        ${g.blocks.map(b => `<div class="mchip${S.sel?.kind === 'block' && S.sel.id === b.id ? ' on' : ''}" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue}" ${isAcad(m, b) ? '' : 'data-noncat'} data-pal="${esc(b.id)}" role="button" tabindex="0" aria-label="${esc(b.name)}, ${esc(g.name)}">${esc(shortName(b.name))}</div>`).join('')}</div>`).join('')}</div>`;
     return;
   }
   const tray = `
@@ -1414,7 +1420,7 @@ function renderLeft() {
           <span class="tlen num">${g.type.len}m</span>
           <button class="tadd" data-act="addBlockOfType" data-type="${esc(g.id)}" title="Add a ${esc(g.name)} block" aria-label="Add a ${esc(g.name)} block">+</button></div>
         ${g.blocks.map(b => `
-        <div class="chip${S.sel?.kind === 'block' && S.sel.id === b.id ? ' on' : ''}" style="--h:${b.hue}" ${isAcad(m, b) ? '' : 'data-noncat'}
+        <div class="chip${S.sel?.kind === 'block' && S.sel.id === b.id ? ' on' : ''}" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue}" ${isAcad(m, b) ? '' : 'data-noncat'}
           data-pal="${esc(b.id)}" role="button" tabindex="0" aria-label="${esc(b.name)}, ${esc(g.name)}, ${b.len} minutes${b.groups.length ? `, for ${esc(forText(m, b))}` : ''}${b.limit ? `, each student attends ${limitText(b.limit)}` : ''}${b.note ? ', has a note' : ''}">
           <span class="nm"><span class="nt">${esc(b.name)}</span>${gmark(m, b)}${b.note ? '<span class="nmark">ⓘ</span>' : ''}</span><span class="ln">${b.len}m${b.len !== g.type.len ? '*' : ''}</span></div>`).join('')}
       </div>`).join('')}</div>
@@ -1512,7 +1518,7 @@ function blkHTML(m, it, start, end, origin, k, attrs = '', style = '') {
   if (!b) return '';
   const top_ = (start - origin) * k, h = (end - start) * k;
   const on = isSel(it.id), mins = end - start, changed = it.dur != null && it.dur !== b.len;
-  return `<div class="blk${on ? ' on' : ''}${b.groups.length ? ' forsome' : ''}${attrs ? ' merged' : ''}" style="--h:${b.hue};top:${top_}px;height:${h}px;${style}" ${isAcad(m, b) ? '' : 'data-noncat'} data-item="${esc(it.id)}" ${attrs} tabindex="0" role="button"
+  return `<div class="blk${on ? ' on' : ''}${b.groups.length ? ' forsome' : ''}${attrs ? ' merged' : ''}" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue};top:${top_}px;height:${h}px;${style}" ${isAcad(m, b) ? '' : 'data-noncat'} data-item="${esc(it.id)}" ${attrs} tabindex="0" role="button"
           aria-label="${esc(b.name)}, ${clock(start)} to ${clock(end)}, ${mins} minutes${b.groups.length ? `, for ${esc(forText(m, b))}` : ''}${b.limit ? `, each student attends ${limitText(b.limit)}` : ''}${it.note ? ', has a note for this day' : ''}${b.note ? ', has a block note' : ''}">
           <span class="rz t" data-rz="t"></span>
           <span class="nm"><span class="nt">${esc(b.name)}</span>${gmark(m, b)}${it.note ? '<span class="nmark">✎</span>' : ''}${b.note ? '<span class="nmark">ⓘ</span>' : ''}</span>
@@ -1563,7 +1569,7 @@ function ledgerHTML() {
   const mark = `<span class="lanemark" title="${markText}" aria-label="only some students">◐</span>`;
   const blockRows = blocks => blocks.map(b => {
     const tg = targetState(b.target, t.all.blocks[b.id]);
-    return `<tr class="${tg ? '' : 'line'}"><td><span data-tipblock="${esc(b.id)}"><span class="dot" style="--h:${b.hue}"></span>${esc(b.name)}${gmark(m, b)}${b.note ? '<span class="nmark">ⓘ</span>' : ''}</span>${partial.has(b.id) ? ` ${mark}` : ''}</td>${row(b.name, t.w[0].blocks[b.id], t.w[1].blocks[b.id], t.all.blocks[b.id])}</tr>
+    return `<tr class="${tg ? '' : 'line'}"><td><span data-tipblock="${esc(b.id)}"><span class="dot" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue}"></span>${esc(b.name)}${gmark(m, b)}${b.note ? '<span class="nmark">ⓘ</span>' : ''}</span>${partial.has(b.id) ? ` ${mark}` : ''}</td>${row(b.name, t.w[0].blocks[b.id], t.w[1].blocks[b.id], t.all.blocks[b.id])}</tr>
       ${tg ? `<tr class="line"><td colspan="4">${meterHTML(tg)}</td></tr>` : ''}`;
   }).join('');
   const units = `<div class="tabs" style="font-size:12px"><button data-act="unit" data-u="min" aria-selected="${S.unit === 'min'}" style="padding:1px 8px">min</button><button data-act="unit" data-u="hrs" aria-selected="${S.unit === 'hrs'}" style="padding:1px 8px">h:mm</button></div>`;
@@ -1625,7 +1631,7 @@ function blockInspector(m, b) {
     ${limitHTML(m, b)}
     <div class="field"><label for="bTarget">Target, two-week total (min)</label><input class="txt num" id="bTarget" type="number" min="0" placeholder="None" value="${b.target ?? ''}" data-f="bTarget"></div>
     <div class="field"><label for="bNote">Note</label><textarea class="txt note-in" id="bNote" maxlength="${NOTE_MAX}" rows="3" placeholder="Shown when you hover over this block" data-f="bNote">${esc(b.note)}</textarea></div>
-    <div class="field"><span class="lab">Color</span><div class="btnrow">${HUES.map(h => `<button class="chip" style="--h:${h};width:22px;height:22px;padding:0;cursor:pointer" data-act="hue" data-h="${h}" aria-label="Color ${h}"${h === b.hue ? ' aria-pressed="true"' : ''}>${h === b.hue ? '<span style="margin:auto">✓</span>' : ''}</button>`).join('')}</div></div>
+    <div class="field"><span class="lab">Color</span>${[0, 1].map(t => `<div class="btnrow" style="gap:4px;flex-wrap:nowrap;margin-bottom:4px">${HUES.map(h => { const on = h === b.hue && (b.tone === 1 ? 1 : 0) === t; return `<button class="chip" data-tone="${t}" style="--h:${h};width:20px;height:20px;min-width:0;padding:0;cursor:pointer" data-act="hue" data-h="${h}" data-t="${t}" aria-label="Color ${h}${t ? ', deep' : ''}"${on ? ' aria-pressed="true"' : ''}>${on ? '<span style="margin:auto">✓</span>' : ''}</button>`; }).join('')}</div>`).join('')}</div>
     <p class="hint">Placed ${n} time${n === 1 ? '' : 's'}. Changing the default updates every placement without its own length.
       ${b.len !== typeOf(m, b.cat).len ? `<br>The ${esc(typeName(m, b.cat))} default is ${typeOf(m, b.cat).len} min.` : ''}</p>
     <div class="btnrow">${b.len !== typeOf(m, b.cat).len ? `<button class="btn sm" data-act="useTypeLen">Use ${esc(typeName(m, b.cat))} default</button>` : ''}
@@ -1873,9 +1879,12 @@ function nextBlockName(m) {
 // A new block takes its type's default length. Class blocks continue the model's naming (Period 8, Block I);
 // other types start from the type's name (Lunch, Lunch (2)).
 function addBlockTo(m, cat = 'class') {
-  const used = new Set(m.blocks.map(b => b.hue)), hue = HUES.find(h => !used.has(h)) ?? HUES[m.blocks.length % HUES.length];
+  const used = new Set(m.blocks.map(b => `${b.hue}/${b.tone === 1 ? 1 : 0}`));
+  const free = [0, 1].flatMap(tn => HUES.map(h => [h, tn])).find(([h, tn]) => !used.has(`${h}/${tn}`));
+  const [hue, tone] = free ?? [HUES[m.blocks.length % HUES.length], 0];
   const t = typeOf(m, cat);
   const b = mkBlock(uniqueName(t.id === 'class' ? nextBlockName(m) : t.name, blockNames(m)), t.id, t.len, hue);
+  b.tone = tone;
   m.blocks.push(b); return b;
 }
 // Deleting a type moves its blocks to another type first.
@@ -2029,7 +2038,7 @@ const actions = {
     if (e.emptied.length) parts.push(`${names(e.emptied)} would have no members left, so ${e.emptied.length > 1 ? 'they are' : 'it is'} deleted too.`);
     confirmDlg(`Delete ${e.g.name}?`, `${parts.join(' ')} Undo can reverse this.`, 'Delete group', go);
   },
-  hue(el) { commit(m => { blockOf(m, S.sel.id).hue = +el.dataset.h; }); },
+  hue(el) { commit(m => { const b = blockOf(m, S.sel.id); b.hue = +el.dataset.h; b.tone = el.dataset.t === '1' ? 1 : 0; }); },
   delBlock() {
     const m = M(), b = blockOf(m, S.sel.id), n = placements(m, b.id).length;
     const go = () => { S.sel = null; commit(mm => removeBlock(mm, b.id)); };
@@ -2450,7 +2459,7 @@ function tipHTML(el) {
     meta = `${b.len} min · placed ${n} time${n === 1 ? '' : 's'}`;
   }
   const t = typeOf(m, b.cat);
-  return `<div class="hc-title"><span class="dot" style="--h:${b.hue}"></span>${esc(b.name)}</div>
+  return `<div class="hc-title"><span class="dot" data-tone="${b.tone === 1 ? 1 : 0}" style="--h:${b.hue}"></span>${esc(b.name)}</div>
     <div class="hc-meta">${esc(t.name)}${t.academic ? '' : ' (not class time)'} · ${meta}</div>
     ${b.groups.length ? `<div class="hc-meta">For ${esc(forText(m, b))}</div>` : ''}
     ${b.limit ? `<div class="hc-meta">Each student attends ${esc(limitText(b.limit))}</div>` : ''}${own}${note('Block note', b.note)}${note(`${t.name} note`, t.note)}`;
@@ -2752,8 +2761,9 @@ function pdfSeq(doc, m, items, t0, x, cw, top, Y, fit, set, skip = null) {
   });
 }
 function pdfBlock(doc, m, b, start, end, x, y, w, h, fit, set) {
-  const edge = hslRgb(b.hue, 45, 40), ink = hslRgb(b.hue, 40, 17);
-  doc.setFillColor(...hslRgb(b.hue, 68, 86)); doc.setDrawColor(...edge); doc.setLineWidth(0.6);
+  const deep = b.tone === 1;
+  const edge = hslRgb(b.hue, 45, deep ? 28 : 40), ink = hslRgb(b.hue, 40, deep ? 10 : 17);
+  doc.setFillColor(...hslRgb(b.hue, deep ? 62 : 68, deep ? 66 : 86)); doc.setDrawColor(...edge); doc.setLineWidth(0.6);
   // A block that isn't class time has a dashed edge, as on screen.
   if (!isAcad(m, b)) doc.setLineDashPattern([2, 1.5], 0);
   doc.roundedRect(x, y, w, h, 1.5, 1.5, 'FD');
@@ -2975,7 +2985,7 @@ function cleanModel(raw, fromStorage = false) {
     if (b.id != null && !idMap.has(String(b.id))) idMap.set(String(b.id), id);
     return {
       id, name: String(b.name || `Block ${i + 1}`).slice(0, 60), cat: typeMap.get(String(b.cat)) ?? 'other',
-      len: fit(b.len, LIM.len, 50), hue: HUES.includes(b.hue) ? b.hue : HUES[i % HUES.length], target: b.target == null ? null : posInt(b.target),
+      len: fit(b.len, LIM.len, 50), hue: HUES.includes(b.hue) ? b.hue : HUES[i % HUES.length], tone: b.tone === 1 ? 1 : 0, target: b.target == null ? null : posInt(b.target),
       note: cleanNote(b.note), groups: tagsOf(b.groups), limit: cleanLimit(b.limit),
     };
   });
