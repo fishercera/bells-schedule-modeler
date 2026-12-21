@@ -56,7 +56,6 @@ With nothing tagged, every group's totals equal the totals before groups existed
 ### Where to see them
 
 - **Ledger and week headers:** these show All students.
-- **Groups tab:** a column for every group, over two weeks or one week, with **Export CSV…**.
 - **Compare:** shows All students.
 
 ## Compare
@@ -82,7 +81,7 @@ Compare shows class time and transitions (each with the weekly average, then Wee
 
 **Latest Lunch Start** and **Latest End of Academic Day** (under Latest times in the schedule) look at the whole schedule, every day and every lane, not one student's path. Latest Lunch Start is the start of the latest lunch block (a block whose type or name is Lunch). Latest End of Academic Day is the latest end of a class block, with a flex block counted as part of the class block before it: a flex right after a class block moves the end to the flex's end. Blocks that aren't class time, like co-curricular, don't count. Each shows the days that have it, and differences are in minutes against the first model.
 
-**Student paths.** Every figure in Compare, the Groups tab and the ledger follows a student through the whole two weeks, with two rules:
+**Student paths.** Every figure in Compare and the ledger follows a student through the whole two weeks, with two rules:
 
 - **Lunch every day.** A student has lunch every day that has a lunch block (a block whose type or name is Lunch).
 - **Same blocks every time.** A student who is in a block one day is in it every day it meets, and one who isn't, isn't. A student with Lunch 1 on Monday has Lunch 1 on every day it meets, and so is in the classes paired with Lunch 1.
@@ -96,7 +95,7 @@ For the worst-case measures, each student is one of the grade groups and follows
 - **Most in sequence:** the most consecutive class blocks.
 - **Heaviest day:** the most different classes on one day.
 
-Class blocks are consecutive when they're on the same day, no block of another kind that the student attends comes between them, and the passing between them is 10 minutes or less. (The Groups tab's longest run still uses its own rule, which a free stretch of 30 minutes or more ends.)
+Class blocks are consecutive when they're on the same day, no block of another kind that the student attends comes between them, and the passing between them is 10 minutes or less.
 
 A **flex block** is a class-time block with "Flex" in its name. It doesn't count as a class of its own; it joins a class block it is consecutive with:
 
