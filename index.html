@@ -729,7 +729,7 @@ function totals(m, v = null) {
 /* Around 60% of Saturdays in a year have no classes or other blocks, so a Saturday's blocks count at 40% of their
    scheduled time. Two-week class time with that adjustment: the two Saturdays (days 6 and 13) are cut to 40%. */
 const SAT_SHARE = 0.4;
-const SAT_NOTE = 'Approximation based on the Academic Life Office\'s estimate that we hold classes on 40% of Saturdays. This does not account for other schedule changes like moving Saturday classes to different days.  Consult the AO Office for more accurate numbers.';
+const SAT_NOTE = 'Approximation based on the Academic Life Office\'s estimate that we hold classes on 40% of Saturdays. This does not account for other schedule changes like moving Saturday classes to different days.  Consult the AL Office for more accurate numbers.';
 // The average of the two weeks: half the two-week total. Minutes are rounded to whole minutes; counts keep their halves.
 const half = (r, whole) => { const h = v => whole ? Math.round(v / 2) : v / 2; return { lo: h(r.lo), hi: h(r.hi) }; };
 /* The average class: the weekly average minutes of each class block, averaged over the classes. A class is a
