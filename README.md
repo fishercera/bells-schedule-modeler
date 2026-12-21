@@ -73,7 +73,14 @@ Compare shows class time and transitions (each with the weekly average, then Wee
 
 **Transitions** are the times in a student's path that one block ends and another begins. Passing time and breaks are ignored: the gap between two blocks doesn't matter, and a block whose type is named Break isn't counted as a block, so "Block A, Break, Block B" is one transition, A to B. Any block with "Flex" in its name is skipped too, whatever its type, because in flex time a student either stays in the class next to it or has free time: "Block F, Flex, Block B" is one transition, F to B.
 
-For the worst-case measures, each student is one of the grade groups and is in one lane of each split, and the worst any of them has is shown:
+**Student paths.** Every figure in Compare, the Groups tab and the ledger follows a student through the whole two weeks, with two rules:
+
+- **Lunch every day.** A student has lunch every day that has a lunch block (a block whose type or name is Lunch).
+- **Same blocks every time.** A student who is in a block one day is in it every day it meets, and one who isn't, isn't. A student with Lunch 1 on Monday has Lunch 1 on every day it meets, and so is in the classes paired with Lunch 1.
+
+Totals show the lowest to highest over the students who can follow both rules. A split whose lanes hold the same blocks in a different order needs no choice, so its lanes stay open as before. If the rules can't all be met, or there are too many ways to follow them, the old rule applies: any lane on any day.
+
+For the worst-case measures, each student is one of the grade groups and follows those rules, and the worst any of them has is shown:
 
 - **Longest Gap:** the most calendar days between two meetings of the same class. The two weeks repeat, so Week 2 runs on into Week 1, and a class that meets once is 14 days from itself. For a block students attend only some meetings of, the meetings are skipped in whatever way the limit allows that leaves the longest gap.
 - **Longest Run:** the longest stretch of consecutive class blocks, from the first one's start to the last one's end.

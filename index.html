@@ -603,10 +603,95 @@ function grpView(m, gid) {
   });
   return { open, tagged, anyTag };
 }
+/* ---------- One student's path through the whole calendar ----------
+   A student isn't free to pick a new lane every day. Two rules tie a student's days together:
+   1. Lunch: a student has lunch every day that has a lunch block (a block whose type or name is Lunch).
+   2. Consistency: a student who is in a block on one day is in it every day it meets (and one who isn't, isn't).
+      A student with Lunch 1 on Monday has Lunch 1 on every day it meets.
+   studentLanes(m, v) lists every way a student of group v can follow both rules: each is a Map from a split to the
+   lane the student is in. Only splits whose lanes hold different blocks need a choice; a split whose lanes hold the
+   same blocks (only in another order) is left free, and the totals still give its lowest and highest as before.
+   FIXED is the Map being worked on: lanesFor then gives just that lane. null means no student: every lane is open.
+   When the rules can't all be met, or there are too many ways, it returns null and every lane stays open. */
+let FIXED = null;
+const PROFILE_MAX = 400, PROFILE_STEPS = 100000;
+const isLunch = (m, b) => /^lunch$/i.test((typeOf(m, b.cat)?.name || '').trim()) || /\blunch\b/i.test(b.name);
+const stuCache = new WeakMap();
+function studentLanes(m, v) {
+  const json = JSON.stringify(m), vk = v ? [...v.open].sort().join() : '';
+  let hit = stuCache.get(m);
+  if (!hit || hit.json !== json) stuCache.set(m, hit = { json, views: new Map() });
+  if (hit.views.has(vk)) return hit.views.get(vk);
+  const was = FIXED; FIXED = null;
+  let res;
+  try { res = enumStudents(m, v); } finally { FIXED = was; }
+  hit.views.set(vk, res);
+  return res;
+}
+function enumStudents(m, v) {
+  const open = b => !!b && (!v || v.open.has(b.id)) && !b.limit;
+  const status = new Map(), days = [], need = [];
+  m.days.forEach(day => {
+    const D = { lunchAny: false, lunchTop: false, free: false, cons: [] };
+    day.items.forEach(it => {
+      if (it.t === 'b') {
+        const b = blockOf(m, it.blockId);
+        if (open(b)) { status.set(b.id, true); if (isLunch(m, b)) D.lunchAny = D.lunchTop = true; }
+        return;
+      }
+      const lanes = lanesFor(it, v);
+      const sets = it.lanes.map((l, i) => ({ i, ok: lanes.includes(l), blocks: l.filter(x => x.t === 'b').map(x => blockOf(m, x.blockId)).filter(open) }))
+        .filter(x => x.ok).map(x => ({ i: x.i, ids: new Set(x.blocks.map(b => b.id)), lunch: x.blocks.some(b => isLunch(m, b)) }));
+      if (!sets.length) return;
+      if (sets.some(x => x.lunch)) D.lunchAny = true;
+      const same = sets.every(x => x.ids.size === sets[0].ids.size && [...x.ids].every(id => sets[0].ids.has(id)));
+      if (same) { sets[0].ids.forEach(id => status.set(id, true)); if (sets[0].lunch) D.free = true; }
+      else D.cons.push({ it, sets });
+    });
+    days.push(D);
+  });
+  const flat = days.flatMap((D, d) => D.cons.map(c => ({ ...c, d })));
+  const out = []; let steps = 0, over = false;
+  const run = lunchRule => {
+    out.length = 0;
+    const dfs = (i, st, pick) => {
+      if (over) return;
+      if (++steps > PROFILE_STEPS) { over = true; return; }
+      if (i === flat.length) {
+        if (lunchRule) for (let d = 0; d < days.length; d++) {
+          const D = days[d]; if (!D.lunchAny) continue;
+          if (!(D.lunchTop || D.free || pick.some((x, k) => flat[k].d === d && x.lunch))) return;
+        }
+        if (out.length >= PROFILE_MAX) { over = true; return; }
+        out.push(new Map(pick.map((x, k) => [flat[k].it, x.i])));
+        return;
+      }
+      const c = flat[i], all = new Set(c.sets.flatMap(x => [...x.ids]));
+      for (const x of c.sets) {
+        const next = new Map(st); let ok = true;
+        for (const id of all) { const att = x.ids.has(id); if (next.has(id) && next.get(id) !== att) { ok = false; break; } next.set(id, att); }
+        if (ok) { pick.push(x); dfs(i + 1, next, pick); pick.pop(); }
+      }
+    };
+    dfs(0, status, []);
+  };
+  run(true);
+  if (!out.length && !over) run(false);
+  if (over || !out.length) return null;
+  return out.slice();
+}
+// Runs fn once for each way a student can follow the rules (once with every lane open when there is none).
+function eachStudent(m, v, fn) {
+  const ps = studentLanes(m, v) || [null], res = [], was = FIXED;
+  try { ps.forEach(P => { FIXED = P; res.push(fn(P)); }); } finally { FIXED = was; }
+  return res;
+}
 /* The lanes of a split a group's students can be in: the lanes holding a block tagged for them; failing that, the
    lanes with a block they attend or with no tagged block at all; failing that, none, and the whole split is Free time
    for them. With nothing tagged every lane qualifies, so the totals are the same as without groups. */
 function lanesFor(it, v) {
+  const fixed = FIXED?.get(it);
+  if (fixed !== undefined) return [it.lanes[fixed]];
   if (!v) return it.lanes;
   const has = (l, set) => l.some(x => x.t === 'b' && set.has(x.blockId));
   const mine = it.lanes.filter(l => has(l, v.tagged));
@@ -734,36 +819,34 @@ const SAT_NOTE = 'Approximation based on the Academic Life Office\'s estimate th
 const half = (r, whole) => { const h = v => whole ? Math.round(v / 2) : v / 2; return { lo: h(r.lo), hi: h(r.hi) }; };
 /* The average class: the weekly average minutes of each class block, averaged over the classes. A class is a
    class-time block that isn't a flex (a flex isn't a class of its own) and that a student has. n: how many classes. */
-function perClassAvg(m, t, satAdj = false) {
-  const ids = m.blocks.filter(b => isAcad(m, b) && !isFlex(m, b) && (t.all.blocks[b.id]?.hi ?? 0) > 0).map(b => b.id);
-  if (!ids.length) return { lo: 0, hi: 0, n: 0 };
-  const sat = satAdj ? satBlocks(m) : {};
-  // With satAdj, 60% of each class's Saturday minutes come off its two-week time (SAT_SHARE).
-  const mins = (id, k) => Math.max(0, t.all.blocks[id][k] - (sat[id]?.[k] ?? 0) * (1 - SAT_SHARE));
-  const avg = k => Math.round(ids.reduce((a, id) => a + mins(id, k), 0) / ids.length / 2);
-  return { lo: avg('lo'), hi: avg('hi'), n: ids.length };
+function perClassAvg(m, stu, satAdj = false) {
+  // One student's average over the classes they have; the range is the lowest to highest over the students.
+  const per = stu.map(r => {
+    const ids = Object.keys(r.t.all.blocks).filter(id => { const b = blockOf(m, id); return b && isAcad(m, b) && !isFlex(m, b) && r.t.all.blocks[id].hi > 0; });
+    if (!ids.length) return null;
+    // With satAdj, 60% of each class's Saturday minutes come off its two-week time (SAT_SHARE).
+    const mins = (id, k) => Math.max(0, r.t.all.blocks[id][k] - (satAdj ? (r.sat[id]?.[k] ?? 0) * (1 - SAT_SHARE) : 0));
+    const avg = k => Math.round(ids.reduce((a, id) => a + mins(id, k), 0) / ids.length / 2);
+    return { lo: avg('lo'), hi: avg('hi') };
+  }).filter(Boolean);
+  return per.length ? { lo: Math.min(...per.map(x => x.lo)), hi: Math.max(...per.map(x => x.hi)) } : { lo: 0, hi: 0 };
 }
-// Each block's minutes on the two Saturdays (days 6 and 13), lowest to highest over the grade groups that have it.
-function satBlocks(m) {
-  const per = sumViews(m).map(v => {
-    const o = {};
-    [6, 13].forEach(d => { const b = dayStats(m, d, v).blocks; for (const id in b) { const r = o[id] || (o[id] = R()); r.lo += b[id].lo; r.hi += b[id].hi; } });
-    return o;
-  });
-  const out = {};
-  new Set(per.flatMap(o => Object.keys(o))).forEach(id => {
-    const have = per.filter(o => o[id]);
-    out[id] = { lo: Math.min(...have.map(o => o[id].lo)), hi: Math.max(...have.map(o => o[id].hi)) };
-  });
-  return out;
+// A student's minutes of each block on the two Saturdays (days 6 and 13).
+function satMins(m, v) {
+  const o = {};
+  [6, 13].forEach(d => { const b = dayStats(m, d, v).blocks; for (const id in b) { const r = o[id] || (o[id] = R()); r.lo += b[id].lo; r.hi += b[id].hi; } });
+  return o;
 }
-const PCLASS_HELP = 'How many minutes a class meets in an average week: each class block\'s two-week time divided by 2, averaged over all the classes. A class is a class-time block, except a flex block, which isn\'t a class of its own; its time is left out. Saturday classes count at their full scheduled time.';
+const PCLASS_HELP = 'How many minutes a class meets in an average week: each class block\'s two-week time divided by 2, averaged over the classes that student has (the range is the lowest to highest over students). A class is a class-time block, except a flex block, which isn\'t a class of its own; its time is left out. Saturday classes count at their full scheduled time.';
 const SAT_PCLASS_HELP = SAT_NOTE;
 const WAVG_HELP = 'The two-week total divided by 2: what an average week comes to. Week 1 and Week 2 are below.';
-function satAdjusted(t) {
-  const sat = [6, 13].map(d => t.days[d] || R());
-  const cut = k => Math.round((sat[0][k] + sat[1][k]) * (1 - SAT_SHARE));
-  return { lo: Math.max(0, t.all.acad.lo - cut('lo')), hi: Math.max(0, t.all.acad.hi - cut('hi')) };
+function satAdjusted(stu) {
+  const per = stu.map(r => {
+    const sat = [6, 13].map(d => r.t.days[d] || R());
+    const cut = k => Math.round((sat[0][k] + sat[1][k]) * (1 - SAT_SHARE));
+    return { lo: Math.max(0, r.t.all.acad.lo - cut('lo')), hi: Math.max(0, r.t.all.acad.hi - cut('hi')) };
+  });
+  return { lo: Math.min(...per.map(x => x.lo)), hi: Math.max(...per.map(x => x.hi)) };
 }
 /* ---------- Transitions and runs (pure) ----------
    A student is in one lane of each split, so both are worked out over every path through a day, and a split
@@ -856,12 +939,18 @@ const grpCache = new WeakMap();
 function grpResults(m) {
   const key = JSON.stringify(m), hit = grpCache.get(m);
   if (hit && hit.key === key) return hit.res;
-  const one = v => ({ t: totals(m, v), f: flowTotals(m, v), part: new Set() });
+  // stu: one entry for each way a student of the group can follow the lunch and consistency rules (studentLanes);
+  // the group's totals are the lowest to highest over them. sat is each block's minutes on the two Saturdays.
+  const one = v => {
+    const stu = eachStudent(m, v, () => ({ t: totals(m, v), f: flowTotals(m, v), part: new Set(), sat: satMins(m, v) }));
+    return { ...mergeRes(stu), stu };
+  };
   const byId = new Map();
   m.groups.forEach(g => { if (!isCombo(g)) byId.set(g.id, one(grpView(m, g.id))); });
   m.groups.forEach(g => { if (isCombo(g)) byId.set(g.id, g.members.length ? mergeRes(g.members.map(id => byId.get(id))) : null); });
   const grades = m.groups.filter(g => !isCombo(g) && g.grade);
-  const res = { all: grades.length ? mergeRes(grades.map(g => byId.get(g.id))) : one(null), byId };
+  const allOne = grades.length ? null : one(null);
+  const res = { all: grades.length ? mergeRes(grades.map(g => byId.get(g.id))) : allOne, byId, stu: grades.length ? grades.flatMap(g => byId.get(g.id).stu) : allOne.stu };
   grpCache.set(m, { key, res });
   return res;
 }
@@ -889,7 +978,7 @@ function mergeRes(list) {
 }
 /* ---------- Summary measures (Compare) ----------
    Each is a worst case over the students: every student is in one of the grade groups (Prep, LM, UM, Senior...),
-   follows that group's day (grpView) and is in one lane of each split. With no grade groups, one student attends
+   follows that group's day (grpView) and takes one of the paths studentLanes allows: lunch every day, and the same blocks every time they meet. With no grade groups, one student attends
    every block.
    A class block is a class-time block; a flex is a class-time block with "Flex" in its name. Two class blocks are
    consecutive when they are on the same day, nothing the student attends that isn't class time comes between them,
@@ -995,7 +1084,7 @@ function summaryStats(m) {
   if (hit && hit.key === key) return hit.res;
   const res = { gap: { days: 0, names: [] }, run: { span: 0, n: 0 }, seq: 0, heavy: { n: 0, days: [] }, tooMany: false };
   const addName = (list, x) => { if (!list.includes(x)) list.push(x); };
-  sumViews(m).forEach(v => {
+  sumViews(m).forEach(v => eachStudent(m, v, () => {
     gapsFor(m, v).forEach(g => {
       if (g.days > res.gap.days) res.gap = { days: g.days, names: [g.name] };
       else if (g.days === res.gap.days) addName(res.gap.names, g.name);
@@ -1016,7 +1105,7 @@ function summaryStats(m) {
         else if (heavy && heavy === res.heavy.n) addName(res.heavy.days, dayName(d));
       });
     });
-  });
+  }));
   sumCache.set(m, { key, res });
   return res;
 }
@@ -1722,7 +1811,7 @@ function renderCompareSummary(c, ms, pick) {
   c.innerHTML = `<div class="cmp">${pick}
     <div class="tablewrap"><table class="lt"><thead><tr><th class="stick">${unitLabel() === 'min' ? 'Minutes' : 'Hours'}</th>${ms.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>
       ${head('Class time')}
-      ${timeRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average (Total)</span>`, i => half(acad(null, i), true))}${timeRow(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays (Total)</span>`, i => half(satAdjusted(GR[i].all.t), true))}${timeRow(`<span class="help" title="${esc(PCLASS_HELP)}">Weekly Average (Per Class)</span>`, i => perClassAvg(ms[i], GR[i].all.t))}${timeRow(`<span class="help" title="${esc(SAT_PCLASS_HELP)}">Adjusted for No Class Saturdays (Per Class)</span>`, i => perClassAvg(ms[i], GR[i].all.t, true))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
+      ${timeRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average (Total)</span>`, i => half(acad(null, i), true))}${timeRow(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays (Total)</span>`, i => half(satAdjusted(GR[i].stu), true))}${timeRow(`<span class="help" title="${esc(PCLASS_HELP)}">Weekly Average (Per Class)</span>`, i => perClassAvg(ms[i], GR[i].stu))}${timeRow(`<span class="help" title="${esc(SAT_PCLASS_HELP)}">Adjusted for No Class Saturdays (Per Class)</span>`, i => perClassAvg(ms[i], GR[i].stu, true))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
       ${head(`<span class="help" title="${esc(TRANS_HELP)}">Transitions</span>`)}
       ${countRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average (Total)</span>`, i => half(trans(null, i)))}${countRow('Week 1', i => trans(0, i))}${countRow('Week 2', i => trans(1, i))}
       ${head('Worst case for any student')}
@@ -1732,7 +1821,7 @@ function renderCompareSummary(c, ms, pick) {
       ${row('Heaviest day', HEAVY_HELP, (s, i) => s.heavy.n ? `${cls(s.heavy.n)}${which(s.heavy.days)}${nDelta(i, k => SM[k].heavy.n, cls)}` : '–')}
     </tbody></table></div>
     ${SM.some(s => s.tooMany) ? '<p class="note warnline">Some days have too many lane combinations to check, so the worst-case rows may be too low for those models.</p>' : ''}
-    <p class="note">For all students: each student is in one grade group and one lane of each split, and the worst case any of them has is shown.${ms.length > 1 ? ` Differences compare each model with ${esc(ms[0].name)}.` : ''} Hover over a measure's name for how it is counted.</p></div>`;
+    <p class="note">For all students: each student is in one grade group, has lunch every day, and is in the same blocks every time they meet (a student with Lunch 1 on Monday has Lunch 1 on every day it meets). The range runs from the lowest to the highest any such student has, and the worst case any of them has is shown.${ms.length > 1 ? ` Differences compare each model with ${esc(ms[0].name)}.` : ''} Hover over a measure's name for how it is counted.</p></div>`;
 }
 /* ---------- Editing operations ---------- */
 function setDur(m, it, v) { const b = blockOf(m, it.blockId); it.dur = v === b.len ? null : v; }
