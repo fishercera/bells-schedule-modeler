@@ -4,7 +4,7 @@
  "models": [
   {
    "id": "x1o55jhm3",
-   "name": "2-wk Schedule with 45/90 Blocks",
+   "name": "Block 45/90",
    "passing": 5,
    "defaultStart": 510,
    "classTarget": null,
