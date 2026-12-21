@@ -71,7 +71,14 @@ Compare shows class time and transitions (each with the weekly average, then Wee
 
 **Adjusted for No Class Saturdays (Per Class)** is Weekly Average (Per Class) with each class's Saturday minutes counted at 40%: 60% of a class's minutes on the two Saturdays come off its two-week time, then the classes are averaged as above. A model with no Saturday classes shows the same number as Weekly Average (Per Class). Both Adjusted rows carry a hover note: it is an approximation based on the Academic Life Office's estimate that classes are held on 40% of Saturdays, it doesn't account for other schedule changes like moving Saturday classes to different days, and the AL Office has more accurate numbers.
 
-**Transitions** are the times in a student's path that one block ends and another begins. Passing time and breaks are ignored: the gap between two blocks doesn't matter, and a block whose type is named Break isn't counted as a block, so "Block A, Break, Block B" is one transition, A to B. Any block with "Flex" in its name is skipped too, whatever its type, because in flex time a student either stays in the class next to it or has free time: "Block F, Flex, Block B" is one transition, F to B.
+**Transitions** are the times in a student's path that one block ends and another begins. They ignore passing periods, Break blocks, flex blocks, lunch blocks, co-curriculars, and blocks students aren't required to attend (for example a faculty meeting).
+
+- Passing time doesn't count: the gap between two blocks doesn't matter.
+- A Break is a block whose type is named Break. "Block A, Break, Block B" is one transition, A to B.
+- A flex block is any block with "Flex" in its name, whatever its type. "Block F, Flex, Block B" is one transition, F to B.
+- A lunch block is one whose type or name is Lunch. A co-curricular block is one whose type or name is Co-curricular.
+- A block students aren't required to attend is one tagged for other student groups (a faculty meeting), so students don't count it. A block with no tag counts, even if few students go to it, so tag a block for the group that attends it to keep it out of the count.
+- Arriving and leaving for the day don't count.
 
 **Latest Lunch Start** and **Latest End of Academic Day** (under Latest times in the schedule) look at the whole schedule, every day and every lane, not one student's path. Latest Lunch Start is the start of the latest lunch block (a block whose type or name is Lunch). Latest End of Academic Day is the latest end of a class block, with a flex block counted as part of the class block before it: a flex right after a class block moves the end to the flex's end. Blocks that aren't class time, like co-curricular, don't count. Each shows the days that have it, and differences are in minutes against the first model.
 
