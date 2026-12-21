@@ -4,7 +4,7 @@
   "models": [
     {
       "id": "xjtsiwiwd",
-      "name": "Block 45/80/80",
+      "name": "45/80/80",
       "passing": 5,
       "defaultStart": 485,
       "classTarget": null,

@@ -4,7 +4,7 @@
  "models": [
   {
    "id": "x68elru5b",
-   "name": "Block 40/80/80",
+   "name": "40/80/80",
    "passing": 5,
    "defaultStart": 480,
    "classTarget": null,
