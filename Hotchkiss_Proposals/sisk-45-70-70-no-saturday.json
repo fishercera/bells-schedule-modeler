@@ -58,6 +58,11 @@
           "id": "xgn5ozzly",
           "name": "Senior",
           "grade": true
+        },
+        {
+          "id": "xo4vzcsgt",
+          "name": "Faculty",
+          "grade": false
         }
       ],
       "blocks": [
@@ -245,7 +250,9 @@
           "hue": 32,
           "target": null,
           "note": "Help block / club block / faculty meeting block",
-          "groups": [],
+          "groups": [
+            "xo4vzcsgt"
+          ],
           "limit": null
         },
         {
@@ -256,7 +263,9 @@
           "hue": 240,
           "target": null,
           "note": "",
-          "groups": [],
+          "groups": [
+            "xo4vzcsgt"
+          ],
           "limit": null
         },
         {

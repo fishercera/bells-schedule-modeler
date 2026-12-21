@@ -72,6 +72,11 @@
      "id": "x64kyez55",
      "name": "Senior",
      "grade": true
+    },
+    {
+     "id": "xo4vzcsgt",
+     "name": "Faculty",
+     "grade": false
     }
    ],
    "blocks": [
@@ -226,7 +231,9 @@
      "hue": 158,
      "target": null,
      "note": "",
-     "groups": [],
+     "groups": [
+      "xo4vzcsgt"
+     ],
      "limit": null
     },
     {

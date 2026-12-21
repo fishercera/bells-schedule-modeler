@@ -58,6 +58,11 @@
      "id": "x00000004",
      "name": "Senior",
      "grade": true
+    },
+    {
+     "id": "xo4vzcsgt",
+     "name": "Faculty",
+     "grade": false
     }
    ],
    "blocks": [
@@ -190,7 +195,9 @@
      "hue": 240,
      "target": null,
      "note": "",
-     "groups": [],
+     "groups": [
+      "xo4vzcsgt"
+     ],
      "limit": null
     },
     {
@@ -201,7 +208,9 @@
      "hue": 240,
      "target": null,
      "note": "",
-     "groups": [],
+     "groups": [
+      "xo4vzcsgt"
+     ],
      "limit": null
     },
     {
