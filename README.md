@@ -57,17 +57,17 @@ With nothing tagged, every group's totals equal the totals before groups existed
 
 - **Ledger and week headers:** these show All students.
 - **Groups tab:** a column for every group, over two weeks or one week, with **Export CSV…**.
-- **Compare:** in the Detailed view, **Student groups** checkboxes add a row per group under each measure. Groups are matched across models by name.
+- **Compare:** shows All students.
 
-## Compare: Summary and Detailed
+## Compare
 
-The **Summary / Detailed** switch at the start of the Compare bar picks the view, and the browser remembers it. **Detailed** shows every total. **Summary** shows class time and transitions (each with the weekly average, then Week 1 and Week 2) and four worst-case measures for all students.
+Compare shows class time and transitions (each with the weekly average, then Week 1 and Week 2) and four worst-case measures for all students. Pick the models to compare with the checkboxes at the top; differences are against the first one picked.
 
-**Weekly Average** (class time and transitions, in both views) is the two-week total divided by 2. Minutes are rounded to whole minutes, and transitions show halves, like 43.5. The worst-case measures aren't affected.
+**Weekly Average** (class time and transitions) is the two-week total divided by 2. Minutes are rounded to whole minutes, and transitions show halves, like 43.5. The worst-case measures aren't affected.
 
-**Adjusted for No Class Saturdays** (in both views, under the class time average) is the weekly average class time with Saturday class time counted at 40%. Around 60% of Saturdays in a year have no classes or other blocks, so a Saturday's scheduled time overstates what students get. The adjusted figure takes 60% of both Saturdays' class time off the two-week total, then halves it. A model with no Saturday classes shows the same number as its weekly average.
+**Adjusted for No Class Saturdays** (under the class time average) is the weekly average class time with Saturday class time counted at 40%. Around 60% of Saturdays in a year have no classes or other blocks, so a Saturday's scheduled time overstates what students get. The adjusted figure takes 60% of both Saturdays' class time off the two-week total, then halves it. A model with no Saturday classes shows the same number as its weekly average.
 
-**Transitions** (in both views) are the times in a student's path that one block ends and another begins. Passing time and breaks are ignored: the gap between two blocks doesn't matter, and a block whose type is named Break isn't counted as a block, so "Block A, Break, Block B" is one transition, A to B. Any block with "Flex" in its name is skipped too, whatever its type, because in flex time a student either stays in the class next to it or has free time: "Block F, Flex, Block B" is one transition, F to B.
+**Transitions** are the times in a student's path that one block ends and another begins. Passing time and breaks are ignored: the gap between two blocks doesn't matter, and a block whose type is named Break isn't counted as a block, so "Block A, Break, Block B" is one transition, A to B. Any block with "Flex" in its name is skipped too, whatever its type, because in flex time a student either stays in the class next to it or has free time: "Block F, Flex, Block B" is one transition, F to B.
 
 For the worst-case measures, each student is one of the grade groups and is in one lane of each split, and the worst any of them has is shown:
 
@@ -76,7 +76,7 @@ For the worst-case measures, each student is one of the grade groups and is in o
 - **Most in sequence:** the most consecutive class blocks.
 - **Heaviest day:** the most different classes on one day.
 
-Class blocks are consecutive when they're on the same day, no block of another kind that the student attends comes between them, and the passing between them is 10 minutes or less. (Detailed's longest run still uses its own rule, which a free stretch of 30 minutes or more ends.)
+Class blocks are consecutive when they're on the same day, no block of another kind that the student attends comes between them, and the passing between them is 10 minutes or less. (The Groups tab's longest run still uses its own rule, which a free stretch of 30 minutes or more ends.)
 
 A **flex block** is a class-time block with "Flex" in its name. It doesn't count as a class of its own; it joins a class block it is consecutive with:
 

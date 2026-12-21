@@ -291,20 +291,11 @@ body.sizing, body.sizing * { cursor: ns-resize !important; }
 .lt input.diff { background: var(--accent-soft); font-weight: 500; }
 .lt .fixed { font-family: var(--f-data); color: var(--muted); }
 .lt tr.tyrow th, .lt tr.tyrow td { background: var(--sunk); font: 600 11px/1.3 var(--f-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-top: 6px; }
-.lt tr.gh td { text-align: left; font-weight: 600; padding-top: 7px; border-bottom-color: transparent; }
-.lt .gsub { display: inline-block; padding-left: 14px; font-weight: 500; }
 .lt tr.sub2 td { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; text-align: left; }
 .note { color: var(--muted); padding: 10px 2px; max-width: 70ch; }
 .cmp { display: flex; flex-direction: column; gap: 12px; }
 .pickrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 .pickrow label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
-.minis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.mini { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 9px 11px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.mini h3 { font: 700 14px/1.2 var(--f-display); }
-.strip { position: relative; height: 130px; display: grid; grid-template-columns: repeat(7, 1fr) 8px repeat(7, 1fr); gap: 2px; }
-.strip .col { position: relative; background: var(--sunk); border-radius: 2px; overflow: hidden; }
-.strip .col i { position: absolute; --h: 200; background: hsl(var(--h) 55% 55%); border-radius: 1px; }
-.striplabs { display: grid; grid-template-columns: repeat(7, 1fr) 8px repeat(7, 1fr); gap: 2px; font: 400 9.5px var(--f-data); color: var(--muted); text-align: center; }
 .delta { font-size: 11.5px; display: block; color: var(--muted); }
 .delta.up { color: var(--ok); } .delta.down { color: var(--warn); }
 
@@ -868,7 +859,7 @@ function mergeRes(list) {
   Object.keys(t.all.blocks).forEach(id => { if (!ts.every(x => x.all.blocks[id])) part.add(id); });
   return { t, f, part };
 }
-/* ---------- Summary measures (Compare, Summary view) ----------
+/* ---------- Summary measures (Compare) ----------
    Each is a worst case over the students: every student is in one of the grade groups (Prep, LM, UM, Senior...),
    follows that group's day (grpView) and is in one lane of each split. With no grade groups, one student attends
    every block.
@@ -1069,10 +1060,6 @@ const S = {
   models: loaded.models.length ? loaded.models : starterModels(),
   activeId: saved?.activeId, view: 'schedule', unit: saved?.unit === 'hrs' ? 'hrs' : 'min', zoom: has(ZOOMS, saved?.zoom) ? saved.zoom : 'Normal',
   compare: Array.isArray(saved?.compare) ? saved.compare.filter(x => typeof x === 'string') : [], sel: null, gPeriod: 'all',
-  // Which student groups Compare shows: 'all' (All students) or 'g:' plus a group's name in lower case.
-  cmpGroups: Array.isArray(saved?.cmpGroups) ? saved.cmpGroups.filter(x => typeof x === 'string').slice(0, 50) : ['all'],
-  // Which Compare view shows: 'summary' (short) or 'detail' (every measure). Remembered in this browser.
-  cmpMode: saved?.cmpMode === 'summary' ? 'summary' : 'detail',
   fold: cleanFold(saved?.fold),
 };
 S.models.forEach((m, i) => normalizeModel(m, S.models.slice(0, i).map(x => x.name)));
@@ -1084,7 +1071,7 @@ let undoStack = [], redoStack = [], saveFailed = false;
 function persist() {
   // A column that only opened to show a selection is saved as folded, the way the person left it.
   const fold = { ...S.fold, right: S.fold.right || rightAuto };
-  const ok = store.save({ models: S.models, activeId: S.activeId, unit: S.unit, zoom: S.zoom, compare: S.compare, cmpGroups: S.cmpGroups, cmpMode: S.cmpMode, fold });
+  const ok = store.save({ models: S.models, activeId: S.activeId, unit: S.unit, zoom: S.zoom, compare: S.compare, fold });
   if (!ok && !saveFailed) { saveFailed = true; toast('This browser is not saving changes. Use Export to keep your work.'); }
 }
 /* Two tabs used to overwrite each other: each saved its own full copy, so the last one to save erased the
@@ -1099,7 +1086,6 @@ store.watch(data => {
   S.models.forEach((m, i) => normalizeModel(m, S.models.slice(0, i).map(x => x.name)));
   if (!S.models.some(m => m.id === S.activeId)) S.activeId = S.models[0].id;
   if (Array.isArray(data.compare)) S.compare = data.compare.filter(x => typeof x === 'string');
-  if (Array.isArray(data.cmpGroups)) S.cmpGroups = data.cmpGroups.filter(x => typeof x === 'string').slice(0, 50);
   // Undo steps hold whole copies of a model from before the other tab's edit, so they would undo that edit too.
   undoStack = []; redoStack = [];
   renderKeepFocus();
@@ -1658,34 +1644,16 @@ function renderGroupsTab(c) {
       ${head('Named blocks')}${blockRows}
     </tbody></table></div></div>`;
 }
-function miniHTML(m, lo, hi) {
-  const y = v => (v - lo) / (hi - lo) * 100;
-  const bar = (it, s, e, left, width) => `<i style="--h:${blockOf(m, it.blockId)?.hue ?? 0};top:${y(s)}%;height:${y(e) - y(s)}%;left:${left}%;width:${width}%"></i>`;
-  const col = d => {
-    let h = '';
-    layoutSeq(m, m.days[d].items, m.days[d].start, true).forEach(({ it, start, end }) => {
-      if (it.t === 'b') h += bar(it, start, end, 0, 100);
-      else it.lanes.forEach((l, li) => layoutSeq(m, l, start, false).forEach(x => { if (x.it.t === 'b') h += bar(x.it, x.start, x.end, li * 100 / it.lanes.length, 100 / it.lanes.length); }));
-    });
-    return `<div class="col" title="${dayName(d)}">${h}</div>`;
-  };
-  const wk = w => [0, 1, 2, 3, 4, 5, 6].map(i => col(w * 7 + i)).join('');
-  const labs = DAYS.map(d => `<span>${d[0]}</span>`).join('');
-  return `<div class="strip">${wk(0)}<span></span>${wk(1)}</div><div class="striplabs">${labs}<span></span>${labs}</div>`;
-}
-/* Compare has two views, picked with the Summary / Detailed switch: Summary is a short overview (its contents are
-   still to be decided), Detailed is the full table. Both share the model checkboxes and the units. */
+/* Compare: class time and transitions (the weekly average first, then each week) and the worst-case measures. Models are
+   picked with the checkboxes, and the units apply to the minutes. */
 function renderCompare(c) {
   const ms = S.compare.map(id => S.models.find(m => m.id === id)).filter(Boolean);
-  const modeBtn = (k, label) => `<button data-act="cmpMode" data-c="${k}" aria-selected="${S.cmpMode === k}" style="padding:1px 10px">${label}</button>`;
-  const pick = `<div class="pickrow"><div class="tabs" role="group" aria-label="Compare view" style="font-size:12px">${modeBtn('summary', 'Summary')}${modeBtn('detail', 'Detailed')}</div>
-    <strong>Compare:</strong>${S.models.map(m => `<label><input type="checkbox" id="cmp-${esc(m.id)}" data-f="cmp" data-m="${esc(m.id)}"${S.compare.includes(m.id) ? ' checked' : ''}>${esc(m.name)}</label>`).join('')}
+  const pick = `<div class="pickrow"><strong>Compare:</strong>${S.models.map(m => `<label><input type="checkbox" id="cmp-${esc(m.id)}" data-f="cmp" data-m="${esc(m.id)}"${S.compare.includes(m.id) ? ' checked' : ''}>${esc(m.name)}</label>`).join('')}
     <div class="tabs" style="margin-left:auto;font-size:12px"><button data-act="unit" data-u="min" aria-selected="${S.unit === 'min'}" style="padding:1px 8px">min</button><button data-act="unit" data-u="hrs" aria-selected="${S.unit === 'hrs'}" style="padding:1px 8px">h:mm</button></div></div>`;
   if (!ms.length) { c.innerHTML = `<div class="cmp">${pick}<p class="note">Select at least one model to see its totals.</p></div>`; return; }
-  if (S.cmpMode === 'summary') { renderCompareSummary(c, ms, pick); return; }
-  renderCompareDetail(c, ms, pick);
+  renderCompareSummary(c, ms, pick);
 }
-/* The short Compare view: class time (weekly average first, then each week) and the four worst-case Summary measures
+/* The Compare table: class time (weekly average first, then each week) and the four worst-case Summary measures
    (summaryStats), for all students. Differences compare each model with the first one picked. */
 const SAT_HELP = `Around ${Math.round((1 - SAT_SHARE) * 100)}% of Saturdays in a year have no classes or other blocks, so class time on a Saturday is counted at ${Math.round(SAT_SHARE * 100)}% of the time scheduled. This is the weekly average class time with both Saturdays counted that way. A model with no Saturday classes is the same as its weekly average.`;
 const GAP_HELP = 'The most calendar days any student goes between two meetings of the same class. The two weeks repeat, so Week 2 runs on into Week 1. A class students attend only some meetings of is counted with the meetings skipped that leave the longest gap. Flex blocks are left out.';
@@ -1708,7 +1676,7 @@ function renderCompareSummary(c, ms, pick) {
   const nDelta = (i, get, f) => i === 0 || ms.length < 2 ? '' : get(0) === get(i) ? '<span class="delta">same</span>' : `<span class="delta">${signed(get(i) - get(0), f)}</span>`;
   const z = r => r || R();
   const timeRow = (label, get) => `<tr><td class="stick">${label}</td>${ms.map((m, i) => `<td class="num">${fmtR(get(i))}${rDelta(get(i), i, get)}</td>`).join('')}</tr>`;
-  // Transitions are counts, which can be ranges too. Both ends are compared, without color, as in Detailed.
+  // Transitions are counts, which can be ranges too. Both ends are compared, without color.
   const cDelta = (r, i, get) => {
     if (i === 0 || ms.length < 2) return '';
     const base = get(0), dLo = r.lo - base.lo, dHi = r.hi - base.hi;
@@ -1738,95 +1706,6 @@ function renderCompareSummary(c, ms, pick) {
     ${SM.some(s => s.tooMany) ? '<p class="note warnline">Some days have too many lane combinations to check, so the worst-case rows may be too low for those models.</p>' : ''}
     <p class="note">For all students: each student is in one grade group and one lane of each split, and the worst case any of them has is shown.${ms.length > 1 ? ` Differences compare each model with ${esc(ms[0].name)}.` : ''} Hover over a measure's name for how it is counted.</p></div>`;
 }
-// The full Compare view: minis, then a table of every measure, with an optional row per student group.
-function renderCompareDetail(c, ms, pick) {
-  /* Student groups are matched across models by name; 'all' is All students. With only All students picked, the
-     table is one row per measure. With groups picked, each measure gets a row per group. */
-  const GR = ms.map(m => grpResults(m));
-  const gKey = g => `g:${nameKey(g.name)}`, gNames = new Map([['all', ALL_NAME]]);
-  ms.forEach(m => [...m.groups.filter(g => !isCombo(g)), ...m.groups.filter(isCombo)].forEach(g => { if (!gNames.has(gKey(g))) gNames.set(gKey(g), g.name); }));
-  const sel = [...gNames.keys()].filter(k => S.cmpGroups.includes(k));
-  if (!sel.length) sel.push('all');
-  const multi = sel.length > 1 || sel[0] !== 'all';
-  const res = (i, k) => { if (k === 'all') return GR[i].all; const g = ms[i].groups.find(x => gKey(x) === k); return g ? GR[i].byId.get(g.id) ?? null : null; };
-  const gpick = gNames.size > 1 ? `<div class="pickrow"><strong>Student groups:</strong>${[...gNames].map(([k, name]) => `<label><input type="checkbox" id="cg-${esc(k)}" data-f="cmpG" data-k="${esc(k)}"${sel.includes(k) ? ' checked' : ''}>${esc(name)}</label>`).join('')}</div>` : '';
-  const T = GR.map(g => g.all.t);
-  const runDelta = (r, base, i) => {
-    if (i === 0 || ms.length < 2) return '';
-    const dn = r.n - base.n, ds = r.span - base.span;
-    if (!dn && !ds) return '<span class="delta">same</span>';
-    if (dn) return `<span class="delta">${dn > 0 ? '+' : '−'}${Math.abs(dn)} block${Math.abs(dn) > 1 ? 's' : ''}</span>`;
-    return `<span class="delta">same count, ${ds > 0 ? '+' : '−'}${Math.abs(ds)} min</span>`;
-  };
-  const ranges = ms.map(gridRange), lo = Math.min(...ranges.map(r => r.lo)), hi = Math.max(...ranges.map(r => r.hi));
-  // Both ends of a range are compared, so "same" only appears when the low and the high totals both match.
-  // Counts (opts.count) aren't minutes, and more of them isn't better or worse, so their differences aren't colored.
-  const signed = (v, count) => v === 0 ? '±0' : `${v > 0 ? '+' : '−'}${count ? num(Math.abs(v)) : fmt(Math.abs(v))}`;
-  const delta = (r, i, get, count) => {
-    if (i === 0 || ms.length < 2) return '';
-    const base = get(0);
-    if (!r || !base) return '';
-    const dLo = r.lo - base.lo, dHi = r.hi - base.hi;
-    if (!dLo && !dHi) return '<span class="delta">same</span>';
-    const dir = count ? '' : dLo >= 0 && dHi >= 0 ? 'up' : dLo <= 0 && dHi <= 0 ? 'down' : '';
-    return `<span class="delta ${dir}">${dLo === dHi ? signed(dLo, count) : `${signed(dLo, count)} low, ${signed(dHi, count)} high`}</span>`;
-  };
-  const line = (label, get, opts = {}) => `<tr class="${opts.bold ? 'b' : ''}"><td class="stick">${label}</td>${ms.map((m, i) => {
-    const r = get(i); return `<td class="num">${r ? (opts.count ? fmtCount(r) : fmtR(r)) : '–'}${delta(r, i, get, opts.count)}</td>`;
-  }).join('')}</tr>`;
-  const head = txt => `<tr><th class="stick" colspan="${ms.length + 1}" style="text-align:left">${txt}</th></tr>`;
-  // With groups picked, a measure's name gets its own row and each group a row under it.
-  const ghead = label => `<tr class="gh"><td class="stick">${label}</td><td colspan="${ms.length}"></td></tr>`;
-  const gsub = k => `<span class="gsub">${esc(gNames.get(k))}</span>`;
-  const perGroup = (label, rowFor) => multi ? ghead(label) + sel.map(k => rowFor(gsub(k), k)).join('') : rowFor(label, 'all');
-  // get(i, r): model i's total, given one group's results r. A model without that group shows –.
-  const rowsFor = (label, get, opts = {}) => perGroup(label, (lab, k) => line(lab, i => { const r = res(i, k); return r ? get(i, r) : null; }, opts));
-  const shown = get => ms.some((_, i) => sel.some(k => { const r = res(i, k), v = r && get(i, r); return v && v.hi > 0; }));
-  // A model with no time of some kind has 0 minutes of it, not a blank, so it still gets a difference.
-  const z = r => r || R();
-  // Each model has its own types, so types are matched by name. A model without a type shows –;
-  // a model that has the type but never uses it shows 0.
-  const tKey = (m, id) => nameKey(typeName(m, id));
-  const typeRows = [], seenT = new Set();
-  ms.forEach(m => m.types.forEach(t => { const k = nameKey(t.name); if (!seenT.has(k)) { seenT.add(k); typeRows.push({ k, name: t.name }); } }));
-  const typeTotal = (i, k, r) => { const t = ms[i].types.find(x => nameKey(x.name) === k); return t ? z(r.t.all.cats[t.id]) : null; };
-  const catRows = typeRows.filter(row => shown((i, r) => typeTotal(i, row.k, r))).map(row => rowsFor(`${esc(row.name)}, two-week`, (i, r) => typeTotal(i, row.k, r)));
-  // Blocks are matched by name and type name, so a "Block A" class is never compared with a "Block A" lunch.
-  const keyOf = (m, b) => `${nameKey(b.name)}|${tKey(m, b.cat)}`;
-  const blockKeys = new Map();
-  ms.forEach(m => m.blocks.forEach(b => { const k = keyOf(m, b); if (!blockKeys.has(k)) blockKeys.set(k, { key: k, name: b.name.trim(), tk: tKey(m, b.cat) }); }));
-  // Listed by type, then by name, the same order as the block tray.
-  const byType = typeRows.map(r => ({ name: r.name, rows: [...blockKeys.values()].filter(g => g.tk === r.k).sort((a, b) => natCmp(a.name, b.name)) })).filter(x => x.rows.length);
-  const sub = txt => `<tr class="sub2"><td class="stick">${esc(txt)}</td><td colspan="${ms.length}"></td></tr>`;
-  const byKey = (i, key, w) => {
-    const b = ms[i].blocks.find(x => keyOf(ms[i], x) === key);
-    return b ? z(w.blocks[b.id]) : null;
-  };
-  // A group is judged only on the block targets of blocks it has; All students on every target, as before groups.
-  const status = (m, r, k) => { const s = shortfalls(m, r.t, k !== 'all'); return s.length ? `<span class="pill short" title="${esc(s.join(', '))}">${s.length} short</span>` : (m.classTarget != null || m.blocks.some(b => b.target != null)) ? '<span class="pill met">All met</span>' : '<span class="hint">No targets</span>'; };
-  const targetRows = perGroup('Targets', (lab, k) => `<tr><td class="stick">${lab}</td>${ms.map((m, i) => { const r = res(i, k); return `<td>${r ? status(m, r, k) : '–'}</td>`; }).join('')}</tr>`);
-  const runRows = perGroup(`<span class="help" title="${esc(RUN_HELP)}">Longest run of class blocks</span>`, (lab, k) => `<tr><td class="stick">${lab}</td>${ms.map((m, i) => {
-    const r = res(i, k), base = res(0, k);
-    return `<td class="num">${r ? `${runText(r.f.run)}${r.f.run.partial ? ` <span class="lanemark" title="${esc(RUN_PARTIAL)}">◐</span>` : ''}${base ? runDelta(r.f.run, base.f.run, i) : ''}` : '–'}</td>`;
-  }).join('')}</tr>`);
-  c.innerHTML = `<div class="cmp">${pick}${gpick}
-    <div class="minis">${ms.map((m, i) => `<div class="mini"><h3>${esc(m.name)}</h3>${miniHTML(m, lo, hi)}<span class="hint">${fmtR(T[i].all.acad)} ${unitLabel()} class time over two weeks</span></div>`).join('')}</div>
-    <div class="tablewrap"><table class="lt"><thead><tr><th class="stick">${unitLabel() === 'min' ? 'Minutes' : 'Hours'}</th>${ms.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>
-      ${head('Class time')}
-      ${rowsFor('Week 1', (i, r) => z(r.t.w[0].acad))}${rowsFor('Week 2', (i, r) => z(r.t.w[1].acad))}${rowsFor(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average</span>`, (i, r) => half(z(r.t.all.acad), true))}
-      ${rowsFor(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays</span>`, (i, r) => half(satAdjusted(r.t), true))}
-      ${targetRows}
-      ${head('Time by type')}${catRows.join('')}
-      ${shown((i, r) => r.t.all.free) ? rowsFor(`<span class="help" title="${esc(FREE_HELP)}">Free time</span>, two-week`, (i, r) => r.t.all.free) : ''}
-      ${rowsFor('Passing, two-week', (i, r) => r.t.all.pass)}
-      ${head('<span class="help" title="' + esc(TRANS_HELP) + '">Transitions</span>')}
-      ${rowsFor('Week 1', (i, r) => r.f.trans.w[0], { count: true })}${rowsFor('Week 2', (i, r) => r.f.trans.w[1], { count: true })}${rowsFor(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average</span>`, (i, r) => half(r.f.trans.all), { count: true })}
-      ${runRows}
-      ${head('Named blocks, two-week total')}${byType.map(x => sub(x.name) + x.rows.map(g => rowsFor(esc(g.name), (i, r) => byKey(i, g.key, r.t.all))).join('')).join('')}
-    </tbody></table></div>
-    ${ms.length > 1 ? `<p class="note">Differences compare each model with ${esc(ms[0].name)}${multi ? ', group by group' : ''}. When a total is a range, the low and high ends are compared separately. Blocks with the same name and type are matched across models; – means the model has no such block${multi ? ', or no student group by that name' : ''}.</p>` : ''}</div>`;
-}
-
 /* ---------- Editing operations ---------- */
 function setDur(m, it, v) { const b = blockOf(m, it.blockId); it.dur = v === b.len ? null : v; }
 function setGap(m, f, v) { const def = f.idx === 0 ? 0 : m.passing; f.it.gap = v === def ? null : v; }
@@ -1959,7 +1838,6 @@ function setBlockCount(n) {
 const actions = {
   view(el) { S.view = el.dataset.v; S.sel = null; render(); },
   unit(el) { S.unit = el.dataset.u; persist(); render(); },
-  cmpMode(el) { S.cmpMode = el.dataset.c === 'summary' ? 'summary' : 'detail'; persist(); render(); },
   gPeriod(el) { const p = el.dataset.p; S.gPeriod = p === 'all' ? 'all' : +p; render(); },
   groupsCSV() { exportDlg('groups'); },
   undo() { restore(undoStack, redoStack); },
@@ -2188,10 +2066,6 @@ const fields = {
   ltDefault(v, el) { setDefaultLen(el.dataset.b, v); },
   cmp(v, el) {
     const id = el.dataset.m; S.compare = el.checked ? [...S.compare, id] : S.compare.filter(x => x !== id);
-    persist(); queueRender();
-  },
-  cmpG(v, el) {
-    const k = el.dataset.k; S.cmpGroups = el.checked ? [...new Set([...S.cmpGroups, k])] : S.cmpGroups.filter(x => x !== k);
     persist(); queueRender();
   },
 };
@@ -2800,7 +2674,7 @@ function startOverDlg() {
     $('#soGo', d).onclick = () => {
       const fresh = starterModels();
       fresh.forEach((m, i) => normalizeModel(m, fresh.slice(0, i).map(x => x.name)));
-      S.models = fresh; S.activeId = fresh[0].id; S.compare = fresh.slice(0, 2).map(m => m.id); S.cmpGroups = ['all'];
+      S.models = fresh; S.activeId = fresh[0].id; S.compare = fresh.slice(0, 2).map(m => m.id);
       S.sel = null; S.view = 'schedule';
       // Undo steps belong to the models that were just replaced.
       undoStack = []; redoStack = [];
