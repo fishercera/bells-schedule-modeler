@@ -976,7 +976,7 @@ function satAdjusted(stu) {
    A transition is each time in a path that one block ends and another begins. Passing time, breaks, flex blocks,
    lunch and co-curriculars are ignored, and so are blocks students aren't required to attend. Arriving and leaving
    don't count.
-   A run is class-time blocks in a row. It ends at a block that isn't class time (a flex included), or where the real time between one
+   A run is class-time blocks in a row. A flex block counts as part of a run. It ends at any other block that isn't class time, or where the real time between one
    block's end and the next one's start is RUN_BREAK minutes or more (that includes waiting for the rest of a split to
    finish). Each placement counts as one block, and a run's length in minutes runs from its first start to its last end. */
 const RUN_BREAK = 30;
@@ -1020,7 +1020,7 @@ function dayRuns(m, d, v = null) {
   };
   const step = (st, b, start, end) => {
     let c = st.c, s = st.s;
-    if (!isClassTime(m, b)) c = 0;
+    if (!isAcad(m, b)) c = 0; // a flex is part of a run, though it isn't class time
     else if (c && start - st.e < RUN_BREAK) c++;
     else { c = 1; s = start; }
     return { c, s, e: end, hi: c ? longer(st.hi, [c, end - s]) : st.hi, lo: Math.max(st.lo, c) };
@@ -1456,7 +1456,7 @@ const fmtCount = r => !r ? '0' : r.lo === r.hi ? num(r.lo) : `${num(r.lo)}–${n
 const fmtSpan = v => v >= 60 ? `${Math.floor(v / 60)}h${v % 60 ? ` ${v % 60}m` : ''}` : `${v} min`;
 const runText = r => r.n ? `${r.n} block${r.n > 1 ? 's' : ''} (${fmtSpan(r.span)})` : 'None';
 const TRANS_HELP = 'Each time in a path that one block ends and another begins, ignoring passing time, breaks, flex blocks, lunch, co-curriculars, and blocks students aren\'t required to attend (e.g., faculty meeting or extra help blocks). Arriving and leaving for the day don\'t count. Block A, Break, Block B is one transition, and so is Block F, Flex, Block B. A block whose type is named Break is a break, and a block with "Flex" in its name is a flex block. Every meeting of a block students attend only some of is counted, since any of them could be one a student attends.';
-const RUN_HELP = `The most class-time blocks in a row that any student has. A run ends at a block that isn't class time, such as a flex, or at a gap of ${RUN_BREAK} minutes or more. Every meeting of a block students attend only some of could be one a student attends, so each can be part of a run.`;
+const RUN_HELP = `The most class blocks in a row that any student has, counting flex blocks. A run ends at any other kind of block, or at a gap of ${RUN_BREAK} minutes or more. Every meeting of a block students attend only some of could be one a student attends, so each can be part of a run.`;
 const RUN_PARTIAL = 'Only some students have a run this long: those in some lanes of a split, or in some groups.';
 const FREE_HELP = 'Time when a student has no block: the block then is for other groups, or is a meeting of a block they attend only some of (like 1 per week). It isn\'t passing time.';
 const unitLabel = () => S.unit === 'hrs' ? 'h:mm' : 'min';
