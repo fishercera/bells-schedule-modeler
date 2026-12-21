@@ -729,6 +729,7 @@ function totals(m, v = null) {
 /* Around 60% of Saturdays in a year have no classes or other blocks, so a Saturday's blocks count at 40% of their
    scheduled time. Two-week class time with that adjustment: the two Saturdays (days 6 and 13) are cut to 40%. */
 const SAT_SHARE = 0.4;
+const SAT_NOTE = 'Approximation based on the Academic Life Office\'s estimate that we hold classes on 40% of Saturdays. This does not account for other schedule changes like moving Saturday classes to different days.  Consult the AO Office for more accurate numbers.';
 // The average of the two weeks: half the two-week total. Minutes are rounded to whole minutes; counts keep their halves.
 const half = (r, whole) => { const h = v => whole ? Math.round(v / 2) : v / 2; return { lo: h(r.lo), hi: h(r.hi) }; };
 /* The average class: the weekly average minutes of each class block, averaged over the classes. A class is a
@@ -757,7 +758,7 @@ function satBlocks(m) {
   return out;
 }
 const PCLASS_HELP = 'How many minutes a class meets in an average week: each class block\'s two-week time divided by 2, averaged over all the classes. A class is a class-time block, except a flex block, which isn\'t a class of its own; its time is left out. Saturday classes count at their full scheduled time.';
-const SAT_PCLASS_HELP = `The weekly average per class, with the minutes each class has on a Saturday counted at ${Math.round(SAT_SHARE * 100)}% of the time scheduled, because around ${Math.round((1 - SAT_SHARE) * 100)}% of Saturdays in a year have no classes or other blocks. Classes are counted as in Weekly Average (Per Class). A model with no Saturday classes is the same as that row.`;
+const SAT_PCLASS_HELP = `The weekly average per class, with the minutes each class has on a Saturday counted at ${Math.round(SAT_SHARE * 100)}% of the time scheduled, because around ${Math.round((1 - SAT_SHARE) * 100)}% of Saturdays in a year have no classes or other blocks. Classes are counted as in Weekly Average (Per Class). A model with no Saturday classes is the same as that row.\n\n${SAT_NOTE}`;
 const WAVG_HELP = 'The two-week total divided by 2: what an average week comes to. Week 1 and Week 2 are below.';
 function satAdjusted(t) {
   const sat = [6, 13].map(d => t.days[d] || R());
@@ -1682,7 +1683,7 @@ function renderCompare(c) {
 }
 /* The Compare table: class time (weekly average first, then each week) and the four worst-case Summary measures
    (summaryStats), for all students. Differences compare each model with the first one picked. */
-const SAT_HELP = `Around ${Math.round((1 - SAT_SHARE) * 100)}% of Saturdays in a year have no classes or other blocks, so class time on a Saturday is counted at ${Math.round(SAT_SHARE * 100)}% of the time scheduled. This is the weekly average class time with both Saturdays counted that way. A model with no Saturday classes is the same as its weekly average.`;
+const SAT_HELP = `Around ${Math.round((1 - SAT_SHARE) * 100)}% of Saturdays in a year have no classes or other blocks, so class time on a Saturday is counted at ${Math.round(SAT_SHARE * 100)}% of the time scheduled. This is the weekly average class time with both Saturdays counted that way. A model with no Saturday classes is the same as its weekly average.\n\n${SAT_NOTE}`;
 const GAP_HELP = 'The most calendar days any student goes between two meetings of the same class. The two weeks repeat, so Week 2 runs on into Week 1. A class students attend only some meetings of is counted with the meetings skipped that leave the longest gap. Flex blocks are left out.';
 const SEQ_HELP = `Class blocks are consecutive when they are on the same day with no other kind of block between them and no more than ${SEQ_BREAK} minutes of passing. A flex block counts as part of the class it is next to.`;
 const LRUN_HELP = `The longest stretch of consecutive class blocks any student has, from the first one's start to the last one's end. ${SEQ_HELP}`;
