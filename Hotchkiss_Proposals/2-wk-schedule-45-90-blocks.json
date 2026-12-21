@@ -1,0 +1,1025 @@
+{
+ "app": "bell-schedule-modeler",
+ "version": 4,
+ "models": [
+  {
+   "id": "x1o55jhm3",
+   "name": "2-wk Schedule with 45/90 Blocks",
+   "passing": 5,
+   "defaultStart": 510,
+   "classTarget": null,
+   "types": [
+    {
+     "id": "class",
+     "name": "Class",
+     "len": 45,
+     "academic": true,
+     "note": ""
+    },
+    {
+     "id": "lunch",
+     "name": "Lunch",
+     "len": 30,
+     "academic": false,
+     "note": ""
+    },
+    {
+     "id": "other",
+     "name": "Other",
+     "len": 45,
+     "academic": false,
+     "note": ""
+    },
+    {
+     "id": "cocurr",
+     "name": "Co-curricular",
+     "len": 90,
+     "academic": false,
+     "note": ""
+    }
+   ],
+   "groups": [
+    {
+     "id": "x00000001",
+     "name": "Prep",
+     "grade": true
+    },
+    {
+     "id": "x00000002",
+     "name": "LM",
+     "grade": true
+    },
+    {
+     "id": "x00000003",
+     "name": "UM",
+     "grade": true
+    },
+    {
+     "id": "x00000004",
+     "name": "Senior",
+     "grade": true
+    }
+   ],
+   "blocks": [
+    {
+     "id": "xf8gsy9so",
+     "name": "Block A",
+     "cat": "class",
+     "len": 45,
+     "hue": 40,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "xwak8btpl",
+     "name": "Block B",
+     "cat": "class",
+     "len": 45,
+     "hue": 22,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "x49qok5ep",
+     "name": "Block C",
+     "cat": "class",
+     "len": 45,
+     "hue": 52,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "xh9ooibcq",
+     "name": "Block D",
+     "cat": "class",
+     "len": 45,
+     "hue": 340,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "x5emdiqcx",
+     "name": "Block E",
+     "cat": "class",
+     "len": 45,
+     "hue": 110,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "xqmuj3a99",
+     "name": "Block F",
+     "cat": "class",
+     "len": 45,
+     "hue": 212,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "x2p2ghthl",
+     "name": "Block G",
+     "cat": "class",
+     "len": 45,
+     "hue": 186,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "x3rt3bo1i",
+     "name": "Flex",
+     "cat": "class",
+     "len": 15,
+     "hue": 170,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "x7wz8kwg8",
+     "name": "Lunch",
+     "cat": "lunch",
+     "len": 45,
+     "hue": 95,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "xkwjckpmb",
+     "name": "Advisory",
+     "cat": "other",
+     "len": 45,
+     "hue": 300,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "xxbi3g9l6",
+     "name": "Faculty Meeting",
+     "cat": "other",
+     "len": 30,
+     "hue": 240,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "xtht2pss4",
+     "name": "Open Faculty Meeting",
+     "cat": "other",
+     "len": 45,
+     "hue": 240,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "x19c82xct",
+     "name": "ASM",
+     "cat": "other",
+     "len": 45,
+     "hue": 300,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "x482fe4kh",
+     "name": "XHELP",
+     "cat": "other",
+     "len": 45,
+     "hue": 12,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    },
+    {
+     "id": "x3eowhimy",
+     "name": "Co-curricular",
+     "cat": "cocurr",
+     "len": 90,
+     "hue": 268,
+     "target": null,
+     "note": "",
+     "groups": [],
+     "limit": null
+    }
+   ],
+   "days": [
+    {
+     "start": 510,
+     "items": []
+    },
+    {
+     "start": 510,
+     "items": [
+      {
+       "id": "xcen1qvp4",
+       "t": "b",
+       "blockId": "xf8gsy9so",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "x1b1awvtq",
+       "t": "b",
+       "blockId": "x19c82xct",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xsi0gpg4a",
+       "t": "b",
+       "blockId": "x3rt3bo1i",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "x9vfi0pg8",
+       "t": "b",
+       "blockId": "xwak8btpl",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xfdoknxen",
+       "t": "s",
+       "gap": null,
+       "lanes": [
+        [
+         {
+          "id": "xu6cnffqt",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xf75nbmhf",
+          "t": "b",
+          "blockId": "x49qok5ep",
+          "dur": null,
+          "gap": null
+         }
+        ],
+        [
+         {
+          "id": "xuqub5bft",
+          "t": "b",
+          "blockId": "x49qok5ep",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "x30tghyfp",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         }
+        ]
+       ]
+      },
+      {
+       "id": "x2hzllt68",
+       "t": "b",
+       "blockId": "xh9ooibcq",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xht51luqs",
+       "t": "b",
+       "blockId": "x3eowhimy",
+       "dur": null,
+       "gap": 30
+      }
+     ]
+    },
+    {
+     "start": 510,
+     "items": [
+      {
+       "id": "x3fag5hog",
+       "t": "b",
+       "blockId": "x5emdiqcx",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xon3f1j4t",
+       "t": "b",
+       "blockId": "x482fe4kh",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xep4jqhvv",
+       "t": "b",
+       "blockId": "x3rt3bo1i",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xwi7uj2ot",
+       "t": "b",
+       "blockId": "xqmuj3a99",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "x5r2gpvek",
+       "t": "s",
+       "gap": null,
+       "lanes": [
+        [
+         {
+          "id": "xixi8mn87",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xql0j624k",
+          "t": "b",
+          "blockId": "x2p2ghthl",
+          "dur": null,
+          "gap": null
+         }
+        ],
+        [
+         {
+          "id": "xt6c5n3w4",
+          "t": "b",
+          "blockId": "x2p2ghthl",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xozstyd5x",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         }
+        ]
+       ]
+      },
+      {
+       "id": "x3u5are1g",
+       "t": "b",
+       "blockId": "xf8gsy9so",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xqj11k8lb",
+       "t": "b",
+       "blockId": "x3eowhimy",
+       "dur": null,
+       "gap": 30
+      }
+     ]
+    },
+    {
+     "start": 480,
+     "items": [
+      {
+       "id": "xe59z1akk",
+       "t": "b",
+       "blockId": "xxbi3g9l6",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xc6wxlwvh",
+       "t": "b",
+       "blockId": "x2p2ghthl",
+       "dur": null,
+       "gap": 0
+      },
+      {
+       "id": "x7r3qhxr5",
+       "t": "b",
+       "blockId": "xwak8btpl",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xb3qbzwen",
+       "t": "b",
+       "blockId": "x49qok5ep",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xx7ghrgj3",
+       "t": "b",
+       "blockId": "xh9ooibcq",
+       "dur": null,
+       "gap": null
+      }
+     ]
+    },
+    {
+     "start": 510,
+     "items": [
+      {
+       "id": "xtcwu0d7o",
+       "t": "b",
+       "blockId": "xqmuj3a99",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xmmrvd2ac",
+       "t": "b",
+       "blockId": "xkwjckpmb",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "x8qfmrnll",
+       "t": "b",
+       "blockId": "x3rt3bo1i",
+       "dur": 20,
+       "gap": 0
+      },
+      {
+       "id": "xjn4e77ho",
+       "t": "b",
+       "blockId": "x2p2ghthl",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xru2gcspy",
+       "t": "s",
+       "gap": null,
+       "lanes": [
+        [
+         {
+          "id": "xq42186o2",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "x6jz5nwfm",
+          "t": "b",
+          "blockId": "xf8gsy9so",
+          "dur": null,
+          "gap": null
+         }
+        ],
+        [
+         {
+          "id": "x9u16cfyz",
+          "t": "b",
+          "blockId": "xf8gsy9so",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xgqk9d9hj",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         }
+        ]
+       ]
+      },
+      {
+       "id": "x5xhb6p9v",
+       "t": "b",
+       "blockId": "x5emdiqcx",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xse46csno",
+       "t": "b",
+       "blockId": "x3eowhimy",
+       "dur": null,
+       "gap": 30
+      }
+     ]
+    },
+    {
+     "start": 510,
+     "items": [
+      {
+       "id": "xjr3qdc16",
+       "t": "b",
+       "blockId": "xwak8btpl",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xlnqmfq16",
+       "t": "b",
+       "blockId": "x19c82xct",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xfsrlskh3",
+       "t": "b",
+       "blockId": "x3rt3bo1i",
+       "dur": 10,
+       "gap": null
+      },
+      {
+       "id": "xlfj55e9v",
+       "t": "b",
+       "blockId": "xqmuj3a99",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xfacfpiem",
+       "t": "b",
+       "blockId": "x5emdiqcx",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xmr9epat5",
+       "t": "s",
+       "gap": null,
+       "lanes": [
+        [
+         {
+          "id": "xclysobhc",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xe2asgnjc",
+          "t": "b",
+          "blockId": "xh9ooibcq",
+          "dur": null,
+          "gap": null
+         }
+        ],
+        [
+         {
+          "id": "x5ol5h3hy",
+          "t": "b",
+          "blockId": "xh9ooibcq",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xvn9jffgd",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         }
+        ]
+       ]
+      },
+      {
+       "id": "xkeptibyp",
+       "t": "b",
+       "blockId": "x49qok5ep",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xh1odjh3w",
+       "t": "b",
+       "blockId": "x3eowhimy",
+       "dur": null,
+       "gap": 30
+      }
+     ]
+    },
+    {
+     "start": 510,
+     "items": []
+    },
+    {
+     "start": 510,
+     "items": []
+    },
+    {
+     "start": 510,
+     "items": [
+      {
+       "id": "xbz6ftw61",
+       "t": "b",
+       "blockId": "xh9ooibcq",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xjjtr5tu5",
+       "t": "b",
+       "blockId": "x19c82xct",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xfl1rxnrp",
+       "t": "b",
+       "blockId": "x3rt3bo1i",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "x9080bplh",
+       "t": "b",
+       "blockId": "xf8gsy9so",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xj1tk09rv",
+       "t": "s",
+       "gap": null,
+       "lanes": [
+        [
+         {
+          "id": "xfi79p05u",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xnx24clhb",
+          "t": "b",
+          "blockId": "x2p2ghthl",
+          "dur": null,
+          "gap": null
+         }
+        ],
+        [
+         {
+          "id": "xqit3cw96",
+          "t": "b",
+          "blockId": "x2p2ghthl",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "x71crk4un",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         }
+        ]
+       ]
+      },
+      {
+       "id": "xty5j5dw1",
+       "t": "b",
+       "blockId": "xqmuj3a99",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xwddc1g77",
+       "t": "b",
+       "blockId": "x3eowhimy",
+       "dur": null,
+       "gap": 30
+      }
+     ]
+    },
+    {
+     "start": 510,
+     "items": [
+      {
+       "id": "xmbume7n7",
+       "t": "b",
+       "blockId": "x5emdiqcx",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xxx1rhmxi",
+       "t": "b",
+       "blockId": "xtht2pss4",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xun8vt7yq",
+       "t": "b",
+       "blockId": "x3rt3bo1i",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xvb9q70p4",
+       "t": "b",
+       "blockId": "xh9ooibcq",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xbq16naee",
+       "t": "s",
+       "gap": null,
+       "lanes": [
+        [
+         {
+          "id": "xaq3naym5",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xd6iv77xm",
+          "t": "b",
+          "blockId": "x49qok5ep",
+          "dur": null,
+          "gap": null
+         }
+        ],
+        [
+         {
+          "id": "x53qj6ru7",
+          "t": "b",
+          "blockId": "x49qok5ep",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xsper0hew",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         }
+        ]
+       ]
+      },
+      {
+       "id": "xb6v8nqlv",
+       "t": "b",
+       "blockId": "xwak8btpl",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xpz0g7pat",
+       "t": "b",
+       "blockId": "x3eowhimy",
+       "dur": null,
+       "gap": 30
+      }
+     ]
+    },
+    {
+     "start": 510,
+     "items": [
+      {
+       "id": "xciuoms37",
+       "t": "b",
+       "blockId": "xqmuj3a99",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "x9ymbmq57",
+       "t": "b",
+       "blockId": "x5emdiqcx",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xmuf7msd2",
+       "t": "b",
+       "blockId": "x49qok5ep",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xejnn0fjy",
+       "t": "b",
+       "blockId": "xf8gsy9so",
+       "dur": null,
+       "gap": null
+      }
+     ]
+    },
+    {
+     "start": 510,
+     "items": [
+      {
+       "id": "xnd88m26q",
+       "t": "b",
+       "blockId": "xwak8btpl",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xx1oyha5s",
+       "t": "b",
+       "blockId": "xqmuj3a99",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xam7bvabi",
+       "t": "b",
+       "blockId": "x3rt3bo1i",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xdptpncsp",
+       "t": "b",
+       "blockId": "x49qok5ep",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "x2867hyt2",
+       "t": "s",
+       "gap": null,
+       "lanes": [
+        [
+         {
+          "id": "xa0wpbd3v",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "x1rtw07k2",
+          "t": "b",
+          "blockId": "xh9ooibcq",
+          "dur": null,
+          "gap": null
+         }
+        ],
+        [
+         {
+          "id": "x10dosv4p",
+          "t": "b",
+          "blockId": "xh9ooibcq",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xoy4sk6yd",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         }
+        ]
+       ]
+      },
+      {
+       "id": "x6uavrmwn",
+       "t": "b",
+       "blockId": "x2p2ghthl",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xdehzne9r",
+       "t": "b",
+       "blockId": "x3eowhimy",
+       "dur": null,
+       "gap": 30
+      }
+     ]
+    },
+    {
+     "start": 510,
+     "items": [
+      {
+       "id": "x3rmdanjc",
+       "t": "b",
+       "blockId": "x2p2ghthl",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "x4ytpze2i",
+       "t": "b",
+       "blockId": "x19c82xct",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "x2z6z7bsh",
+       "t": "b",
+       "blockId": "x3rt3bo1i",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xaxyjsfha",
+       "t": "b",
+       "blockId": "x482fe4kh",
+       "dur": 40,
+       "gap": null
+      },
+      {
+       "id": "xkfk2jeul",
+       "t": "b",
+       "blockId": "xwak8btpl",
+       "dur": null,
+       "gap": null
+      },
+      {
+       "id": "xhd2moeqd",
+       "t": "s",
+       "gap": null,
+       "lanes": [
+        [
+         {
+          "id": "x9oh0x4eq",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xk98r89jd",
+          "t": "b",
+          "blockId": "xf8gsy9so",
+          "dur": null,
+          "gap": null
+         }
+        ],
+        [
+         {
+          "id": "xfdzbejlr",
+          "t": "b",
+          "blockId": "xf8gsy9so",
+          "dur": null,
+          "gap": null
+         },
+         {
+          "id": "xcqzqy384",
+          "t": "b",
+          "blockId": "x7wz8kwg8",
+          "dur": null,
+          "gap": null
+         }
+        ]
+       ]
+      },
+      {
+       "id": "xn8voj428",
+       "t": "b",
+       "blockId": "x5emdiqcx",
+       "dur": 90,
+       "gap": null
+      },
+      {
+       "id": "xpoqrgetv",
+       "t": "b",
+       "blockId": "x3eowhimy",
+       "dur": null,
+       "gap": 30
+      }
+     ]
+    },
+    {
+     "start": 510,
+     "items": []
+    }
+   ]
+  }
+ ]
+}
