@@ -63,7 +63,7 @@ With nothing tagged, every group's totals equal the totals before groups existed
 
 The **Summary / Detailed** switch at the start of the Compare bar picks the view, and the browser remembers it. **Detailed** shows every total. **Summary** shows class time and transitions (each with the two-week total, then Week 1 and Week 2) and four worst-case measures for all students.
 
-**Transitions** (in both views) are the moves from one block to the next. Any block with "Flex" in its name is skipped, whatever its type, because in flex time a student either stays in the class next to it or has free time. "Block F, Flex, Block B" is one transition, F to B.
+**Transitions** (in both views) are the times in a student's path that one block ends and another begins. Passing time and breaks are ignored: the gap between two blocks doesn't matter, and a block whose type is named Break isn't counted as a block, so "Block A, Break, Block B" is one transition, A to B. Every other block counts, flex blocks included.
 
 For the worst-case measures, each student is one of the grade groups and is in one lane of each split, and the worst any of them has is shown:
 
