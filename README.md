@@ -71,7 +71,7 @@ Compare shows class time and transitions (each with the weekly average, then Wee
 
 **Adjusted for No Class Saturdays (Per Class)** is Weekly Average (Per Class) with each class's Saturday minutes counted at 40%: 60% of a class's minutes on the two Saturdays come off its two-week time, then the classes are averaged as above. A model with no Saturday classes shows the same number as Weekly Average (Per Class). Both Adjusted rows carry a hover note: it is an approximation based on the Academic Life Office's estimate that classes are held on 40% of Saturdays, it doesn't account for other schedule changes like moving Saturday classes to different days, and the AL Office has more accurate numbers.
 
-**Transitions** are the times in a student's path that one block ends and another begins. They ignore passing periods, Break blocks, flex blocks, lunch blocks, co-curriculars, and blocks students aren't required to attend (for example a faculty meeting).
+**Transitions** are the times in a student's path that one block ends and another begins. They ignore passing periods, break blocks, flex blocks, lunch blocks, co-curriculars, and blocks students aren't required to attend (for example a faculty meeting).
 
 - Passing time doesn't count: the gap between two blocks doesn't matter.
 - A Break is a block whose type is named Break. "Block A, Break, Block B" is one transition, A to B.
