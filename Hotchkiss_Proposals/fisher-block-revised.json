@@ -120,17 +120,6 @@
      "limit": null
     },
     {
-     "id": "x7dc4r2e1",
-     "name": "Flex",
-     "cat": "class",
-     "len": 20,
-     "hue": 186,
-     "target": null,
-     "note": "",
-     "groups": [],
-     "limit": null
-    },
-    {
      "id": "xu2seu27v",
      "name": "Block 4",
      "cat": "class",
@@ -223,74 +212,11 @@
      "limit": null
     },
     {
-     "id": "xozn4aee2",
-     "name": "Class Meeting (Sr)",
-     "cat": "other",
-     "len": 45,
-     "hue": 130,
-     "target": null,
-     "note": "",
-     "groups": [
-      "xjvw14ama"
-     ],
-     "limit": null
-    },
-    {
-     "id": "xkvzrdxdb",
-     "name": "Class Meeting (UM)",
-     "cat": "other",
-     "len": 45,
-     "hue": 268,
-     "target": null,
-     "note": "",
-     "groups": [
-      "xxqvu0lk7"
-     ],
-     "limit": null
-    },
-    {
-     "id": "x657aa3vv",
-     "name": "Class Meeting (Prep)",
-     "cat": "other",
-     "len": 45,
-     "hue": 186,
-     "target": null,
-     "note": "",
-     "groups": [
-      "xj7m1j2lk"
-     ],
-     "limit": null
-    },
-    {
-     "id": "x6e8dqpp0",
-     "name": "Class Meeting (LM)",
-     "cat": "other",
-     "len": 45,
-     "hue": 95,
-     "target": null,
-     "note": "",
-     "groups": [
-      "xmq5mwcew"
-     ],
-     "limit": null
-    },
-    {
      "id": "xnqjdi64s",
      "name": "Chapel/Class Meeting",
      "cat": "other",
      "len": 40,
      "hue": 12,
-     "target": null,
-     "note": "",
-     "groups": [],
-     "limit": null
-    },
-    {
-     "id": "xh58p3jnf",
-     "name": "Community Address Block",
-     "cat": "other",
-     "len": 45,
-     "hue": 240,
      "target": null,
      "note": "",
      "groups": [],
@@ -311,28 +237,6 @@
      "id": "xkhg0s4d1",
      "name": "Block 7",
      "cat": "class",
-     "len": 80,
-     "hue": 300,
-     "target": null,
-     "note": "",
-     "groups": [],
-     "limit": null
-    },
-    {
-     "id": "xc69dae7i",
-     "name": "Place-Based Learning",
-     "cat": "other",
-     "len": 45,
-     "hue": 300,
-     "target": null,
-     "note": "",
-     "groups": [],
-     "limit": null
-    },
-    {
-     "id": "xy0umgsay",
-     "name": "H Block",
-     "cat": "other",
      "len": 80,
      "hue": 300,
      "target": null,

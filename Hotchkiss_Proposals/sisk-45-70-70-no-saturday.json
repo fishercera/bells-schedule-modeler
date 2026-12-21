@@ -238,17 +238,6 @@
           "limit": null
         },
         {
-          "id": "xanv9m8k7",
-          "name": "Community Time",
-          "cat": "other",
-          "len": 40,
-          "hue": 212,
-          "target": null,
-          "note": "",
-          "groups": [],
-          "limit": null
-        },
-        {
           "id": "xhogw57ug",
           "name": "Extra Help Block",
           "cat": "other",

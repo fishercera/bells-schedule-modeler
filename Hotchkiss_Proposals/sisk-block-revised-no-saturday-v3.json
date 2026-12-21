@@ -139,83 +139,6 @@
           "limit": null
         },
         {
-          "id": "x7xektqyb",
-          "name": "A Flex",
-          "cat": "class",
-          "len": 10,
-          "hue": 32,
-          "target": null,
-          "note": "",
-          "groups": [],
-          "limit": null
-        },
-        {
-          "id": "x7ewn93i7",
-          "name": "B Flex",
-          "cat": "class",
-          "len": 10,
-          "hue": 268,
-          "target": null,
-          "note": "",
-          "groups": [],
-          "limit": null
-        },
-        {
-          "id": "x9ytht39t",
-          "name": "C Flex",
-          "cat": "class",
-          "len": 10,
-          "hue": 12,
-          "target": null,
-          "note": "",
-          "groups": [],
-          "limit": null
-        },
-        {
-          "id": "xjs0en2s0",
-          "name": "D Flex",
-          "cat": "class",
-          "len": 10,
-          "hue": 52,
-          "target": null,
-          "note": "",
-          "groups": [],
-          "limit": null
-        },
-        {
-          "id": "xpouadl09",
-          "name": "E Flex",
-          "cat": "class",
-          "len": 10,
-          "hue": 130,
-          "target": null,
-          "note": "",
-          "groups": [],
-          "limit": null
-        },
-        {
-          "id": "xkb9g7ci9",
-          "name": "F Flex",
-          "cat": "class",
-          "len": 10,
-          "hue": 300,
-          "target": null,
-          "note": "",
-          "groups": [],
-          "limit": null
-        },
-        {
-          "id": "xfcxeapds",
-          "name": "G Flex",
-          "cat": "class",
-          "len": 10,
-          "hue": 186,
-          "target": null,
-          "note": "",
-          "groups": [],
-          "limit": null
-        },
-        {
           "id": "xcj9tjaiy",
           "name": "Lunch 1",
           "cat": "lunch",
@@ -232,17 +155,6 @@
           "cat": "lunch",
           "len": 45,
           "hue": 158,
-          "target": null,
-          "note": "",
-          "groups": [],
-          "limit": null
-        },
-        {
-          "id": "xg8cw5xea",
-          "name": "Community Time",
-          "cat": "other",
-          "len": 55,
-          "hue": 212,
           "target": null,
           "note": "",
           "groups": [],
