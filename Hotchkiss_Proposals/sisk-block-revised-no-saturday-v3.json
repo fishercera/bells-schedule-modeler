@@ -444,6 +444,13 @@
               "blockId": "x8ff8kc78",
               "dur": 80,
               "gap": null
+            },
+            {
+              "id": "xisx2u8ss",
+              "t": "b",
+              "blockId": "x7me92smy",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
@@ -815,6 +822,13 @@
               "blockId": "x8ff8kc78",
               "dur": 80,
               "gap": null
+            },
+            {
+              "id": "xbh4n5g9u",
+              "t": "b",
+              "blockId": "x7me92smy",
+              "dur": null,
+              "gap": 30
             }
           ]
         },
