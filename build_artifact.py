@@ -32,7 +32,7 @@ STARTERS = [
     ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Traditional Revised (Sat Classes)'),
     ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Traditional Revised (No Saturday)'),
     ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk Block Hill-Style (No Saturday)'),
-    ('Hotchkiss_Proposals/sisk-hotchkiss-revised.json', 'Sisk 45/70/70 no Saturday'),
+    ('Hotchkiss_Proposals/sisk-45-70-70-no-saturday.json', 'Sisk 45/70/70 no Saturday (Keep)'),
 ]
 STARTER_FILE = 'starter-models.js'
 STARTER_TAG = f'<script src="{STARTER_FILE}"></script>'
