@@ -68,7 +68,7 @@
       "blocks": [
         {
           "id": "xtcq9a8dn",
-          "name": "Block A",
+          "name": "Block 1",
           "cat": "class",
           "len": 70,
           "hue": 32,
@@ -79,7 +79,7 @@
         },
         {
           "id": "x9d3owun7",
-          "name": "Block B",
+          "name": "Block 2",
           "cat": "class",
           "len": 70,
           "hue": 268,
@@ -90,7 +90,7 @@
         },
         {
           "id": "xaokw1c7m",
-          "name": "Block C",
+          "name": "Block 3",
           "cat": "class",
           "len": 70,
           "hue": 12,
@@ -101,7 +101,7 @@
         },
         {
           "id": "xbv5xw4x8",
-          "name": "Block D",
+          "name": "Block 4",
           "cat": "class",
           "len": 70,
           "hue": 52,
@@ -112,7 +112,7 @@
         },
         {
           "id": "xdulzenz0",
-          "name": "Block E",
+          "name": "Block 5",
           "cat": "class",
           "len": 70,
           "hue": 130,
@@ -123,7 +123,7 @@
         },
         {
           "id": "xc10fvp1f",
-          "name": "Block F",
+          "name": "Block 6",
           "cat": "class",
           "len": 70,
           "hue": 300,
@@ -134,7 +134,7 @@
         },
         {
           "id": "xtxceqqw3",
-          "name": "Block G",
+          "name": "Block 7",
           "cat": "class",
           "len": 70,
           "hue": 186,
@@ -145,7 +145,7 @@
         },
         {
           "id": "xslfpggli",
-          "name": "A Flex",
+          "name": "1 Flex",
           "cat": "class",
           "len": 20,
           "hue": 32,
@@ -156,7 +156,7 @@
         },
         {
           "id": "xgudwy0qj",
-          "name": "B Flex",
+          "name": "2 Flex",
           "cat": "class",
           "len": 20,
           "hue": 268,
@@ -167,7 +167,7 @@
         },
         {
           "id": "x658a0ke5",
-          "name": "C Flex",
+          "name": "3 Flex",
           "cat": "class",
           "len": 20,
           "hue": 12,
@@ -178,7 +178,7 @@
         },
         {
           "id": "xu7lcjyim",
-          "name": "D Flex",
+          "name": "4 Flex",
           "cat": "class",
           "len": 20,
           "hue": 52,
@@ -189,7 +189,7 @@
         },
         {
           "id": "xuvngb5p9",
-          "name": "E Flex",
+          "name": "5 Flex",
           "cat": "class",
           "len": 20,
           "hue": 130,
@@ -200,7 +200,7 @@
         },
         {
           "id": "x1kmlf0if",
-          "name": "F Flex",
+          "name": "6 Flex",
           "cat": "class",
           "len": 20,
           "hue": 300,
@@ -211,7 +211,7 @@
         },
         {
           "id": "x5dfy60ju",
-          "name": "G Flex",
+          "name": "7 Flex",
           "cat": "class",
           "len": 20,
           "hue": 186,

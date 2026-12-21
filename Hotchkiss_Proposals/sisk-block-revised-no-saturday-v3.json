@@ -68,7 +68,7 @@
       "blocks": [
         {
           "id": "xl3u6zbrh",
-          "name": "Block A",
+          "name": "Block 1",
           "cat": "class",
           "len": 80,
           "hue": 32,
@@ -79,7 +79,7 @@
         },
         {
           "id": "xq7qtgp95",
-          "name": "Block B",
+          "name": "Block 2",
           "cat": "class",
           "len": 80,
           "hue": 268,
@@ -90,7 +90,7 @@
         },
         {
           "id": "xn1p7ubjf",
-          "name": "Block C",
+          "name": "Block 3",
           "cat": "class",
           "len": 80,
           "hue": 12,
@@ -101,7 +101,7 @@
         },
         {
           "id": "x2xqtl4h0",
-          "name": "Block D",
+          "name": "Block 4",
           "cat": "class",
           "len": 80,
           "hue": 52,
@@ -112,7 +112,7 @@
         },
         {
           "id": "x6m6yl1e8",
-          "name": "Block E",
+          "name": "Block 5",
           "cat": "class",
           "len": 80,
           "hue": 130,
@@ -123,7 +123,7 @@
         },
         {
           "id": "xejewm86m",
-          "name": "Block F",
+          "name": "Block 6",
           "cat": "class",
           "len": 80,
           "hue": 300,
@@ -134,7 +134,7 @@
         },
         {
           "id": "x8ff8kc78",
-          "name": "Block G",
+          "name": "Block 7",
           "cat": "class",
           "len": 80,
           "hue": 186,
