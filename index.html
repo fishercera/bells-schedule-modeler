@@ -758,7 +758,7 @@ function satBlocks(m) {
   return out;
 }
 const PCLASS_HELP = 'How many minutes a class meets in an average week: each class block\'s two-week time divided by 2, averaged over all the classes. A class is a class-time block, except a flex block, which isn\'t a class of its own; its time is left out. Saturday classes count at their full scheduled time.';
-const SAT_PCLASS_HELP = `The weekly average per class, with the minutes each class has on a Saturday counted at ${Math.round(SAT_SHARE * 100)}% of the time scheduled, because around ${Math.round((1 - SAT_SHARE) * 100)}% of Saturdays in a year have no classes or other blocks. Classes are counted as in Weekly Average (Per Class). A model with no Saturday classes is the same as that row.\n\n${SAT_NOTE}`;
+const SAT_PCLASS_HELP = SAT_NOTE;
 const WAVG_HELP = 'The two-week total divided by 2: what an average week comes to. Week 1 and Week 2 are below.';
 function satAdjusted(t) {
   const sat = [6, 13].map(d => t.days[d] || R());
@@ -1683,7 +1683,7 @@ function renderCompare(c) {
 }
 /* The Compare table: class time (weekly average first, then each week) and the four worst-case Summary measures
    (summaryStats), for all students. Differences compare each model with the first one picked. */
-const SAT_HELP = `Around ${Math.round((1 - SAT_SHARE) * 100)}% of Saturdays in a year have no classes or other blocks, so class time on a Saturday is counted at ${Math.round(SAT_SHARE * 100)}% of the time scheduled. This is the weekly average class time with both Saturdays counted that way. A model with no Saturday classes is the same as its weekly average.\n\n${SAT_NOTE}`;
+const SAT_HELP = SAT_NOTE;
 const GAP_HELP = 'The most calendar days any student goes between two meetings of the same class. The two weeks repeat, so Week 2 runs on into Week 1. A class students attend only some meetings of is counted with the meetings skipped that leave the longest gap. Flex blocks are left out.';
 const SEQ_HELP = `Class blocks are consecutive when they are on the same day with no other kind of block between them and no more than ${SEQ_BREAK} minutes of passing. A flex block counts as part of the class it is next to.`;
 const LRUN_HELP = `The longest stretch of consecutive class blocks any student has, from the first one's start to the last one's end. ${SEQ_HELP}`;
