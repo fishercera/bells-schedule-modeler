@@ -73,6 +73,8 @@ Compare shows class time and transitions (each with the weekly average, then Wee
 
 **Transitions** are the times in a student's path that one block ends and another begins. Passing time and breaks are ignored: the gap between two blocks doesn't matter, and a block whose type is named Break isn't counted as a block, so "Block A, Break, Block B" is one transition, A to B. Any block with "Flex" in its name is skipped too, whatever its type, because in flex time a student either stays in the class next to it or has free time: "Block F, Flex, Block B" is one transition, F to B.
 
+**Latest Lunch Start** and **Latest End of Academic Day** (under Latest times in the schedule) look at the whole schedule, every day and every lane, not one student's path. Latest Lunch Start is the start of the latest lunch block (a block whose type or name is Lunch). Latest End of Academic Day is the latest end of a class block, with a flex block counted as part of the class block before it: a flex right after a class block moves the end to the flex's end. Blocks that aren't class time, like co-curricular, don't count. Each shows the days that have it, and differences are in minutes against the first model.
+
 **Student paths.** Every figure in Compare, the Groups tab and the ledger follows a student through the whole two weeks, with two rules:
 
 - **Lunch every day.** A student has lunch every day that has a lunch block (a block whose type or name is Lunch).
