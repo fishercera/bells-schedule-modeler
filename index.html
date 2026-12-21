@@ -1531,6 +1531,7 @@ function renderTop() {
   $('#oldnote').hidden = !old.length;
   $('#oldnote').textContent = old.length ? `Your version of ${names} is out of date. You can update ${old.length > 1 ? 'them' : 'it'} with “Start over”, which replaces every model here, including any you made. Export the ones you want to keep first.` : '';
   $('#pdfBtn').hidden = !canSave();
+  $('#pdfBtn').title = S.view === 'compare' ? 'Save this comparison as a PDF' : 'Save Week 1 and Week 2 of this model as a PDF';
   $('#frame').classList.toggle('wide', S.view !== 'schedule');
   $('#frame').classList.toggle('editing', S.view === 'schedule' && !!S.sel);
   $('#frame').classList.toggle('foldL', S.view === 'schedule' && S.fold.left);
@@ -2012,7 +2013,7 @@ function renderCompareSummary(c, ms, pick) {
       ${row('Heaviest day', HEAVY_HELP, (s, i) => s.heavy.n ? `${cls(s.heavy.n)}${which(s.heavy.days)}${nDelta(i, k => SM[k].heavy.n, cls)}` : '–')}
     </tbody></table></div>
     ${SM.some(s => s.tooMany) ? '<p class="note warnline">Some days have too many lane combinations to check, so the worst-case rows may be too low for those models.</p>' : ''}
-    <p class="note">For all students: each student is in one grade group, has lunch every day, and is in the same blocks every time they meet (a student with Lunch 1 on Monday has Lunch 1 on every day it meets). The range runs from the lowest to the highest any such student has, and the worst case any of them has is shown.${ms.length > 1 ? ` Differences compare each model with ${esc(ms[0].name)}.` : ''} ${matchMedia('(hover: none)').matches ? 'Tap' : 'Hover over'} a measure's name for how it is counted.</p></div>`;
+    <p class="note">For all students: each student is in one grade group, has lunch every day, and is in the same blocks every time they meet (a student with Lunch 1 on Monday has Lunch 1 on every day it meets). The range runs from the lowest to the highest any such student has, and the worst case any of them has is shown.${ms.length > 1 ? ` Differences compare each model with ${esc(ms[0].name)}.` : ''}<span class="howto"> ${matchMedia('(hover: none)').matches ? 'Tap' : 'Hover over'} a measure's name for how it is counted.</span></p></div>`;
 }
 /* ---------- Editing operations ---------- */
 function setDur(m, it, v) { const b = blockOf(m, it.blockId); it.dur = v === b.len ? null : v; }
@@ -2864,12 +2865,13 @@ function hslRgb(h, s, l) {
   const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
   return [f(0), f(8), f(4)].map(x => Math.round(x * 255));
 }
+const madeOn = () => new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 async function buildPDF(m) {
   const JsPDF = await loadJsPDF();
   const doc = new JsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter', compress: true });
   doc.setProperties({ title: `${m.name} schedule`, creator: 'Bell Schedule Modeler' });
   const { lo, hi } = pdfRange(m), t = grpResults(m).all.t;
-  const made = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const made = madeOn();
   [0, 1].forEach(w => { if (w) doc.addPage(); pdfWeek(doc, m, w, lo, hi, t, made); });
   return doc.output('blob');
 }
@@ -2882,7 +2884,7 @@ function pdfRange(m) {
   return { lo, hi: Math.max(Math.ceil(hi / 60) * 60, lo + 60) };
 }
 // Paper colors: the app's light theme.
-const PC = { ink: [21, 48, 42], muted: [84, 112, 106], rule: [210, 223, 217], strong: [179, 198, 190], sunk: [245, 248, 246] };
+const PC = { up: [23, 105, 63], down: [179, 38, 30], ink: [21, 48, 42], muted: [84, 112, 106], rule: [210, 223, 217], strong: [179, 198, 190], sunk: [245, 248, 246] };
 function pdfWeek(doc, m, w, lo, hi, t, made) {
   const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), mg = 36, axis = 24;
   const set = (font, size, color) => { doc.setFont('helvetica', font); doc.setFontSize(size); doc.setTextColor(...color); };
@@ -2980,14 +2982,107 @@ function pdfBlock(doc, m, b, start, end, x, y, w, h, fit, set) {
     if (h >= 25) doc.text(fit(`${mins}m`, w - 2 * pad), x + pad, y + 17, { baseline: 'top' });
   }
 }
+/* ---------- Comparison PDF ----------
+   One page with the Compare table as it is on screen: the picked models, in the current units. The text keeps its size,
+   and the page is the smallest of PAPER (points) the table fits on, or one made to its size when it fits none. */
+const PAPER = [[612, 792], [612, 1008], [792, 1224]]; // Letter, Legal, Tabloid (11 x 17)
+// The table as shown, read from the page so that the PDF can't differ from it. null when no model is picked.
+function compareTable() {
+  const table = $('.cmp table.lt'); if (!table) return null;
+  const text = el => el.textContent.replace(/\s+/g, ' ').trim();
+  const rows = [...table.tBodies[0].rows].map(r => r.cells.length === 1 ? { head: text(r.cells[0]) } : {
+    label: text(r.cells[0]),
+    // Each cell is its value, then smaller lines under it (days or names, and the difference from the first model).
+    cells: [...r.cells].slice(1).map(td => [{ s: [...td.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim() },
+      ...[...td.querySelectorAll('.delta')].map(d => ({ s: text(d), small: true, color: d.classList.contains('up') ? PC.up : d.classList.contains('down') ? PC.down : PC.muted }))]),
+  });
+  const note = $('.cmp .note').cloneNode(true); note.querySelector('.howto')?.remove();
+  return { cols: [...table.tHead.rows[0].cells].map(text), rows, note: text(note) };
+}
+async function buildComparePDF(T) {
+  const JsPDF = await loadJsPDF();
+  const mg = 36, pad = 6, n = T.cols.length - 1, LH = 1.22;
+  // The built-in font has no minus sign, so an en dash stands in for it.
+  // "+5 more" stays on one line.
+  const str = s => pdfText(s.replace(/−/g, '–').replace(/(\+\d+) more$/, '$1\u00a0more'));
+  // Lays the table out for a width (null: its natural width), with d for measuring.
+  const layout = (d, width) => {
+    const font = (style, size) => { d.setFont('helvetica', style); d.setFontSize(size); };
+    const wide = (s, style, size) => { font(style, size); return d.getTextWidth(str(s)); };
+    const wrap = (s, style, size, w) => { font(style, size); return d.splitTextToSize(str(s), w); };
+    const body = T.rows.filter(r => r.cells), lines = body.flatMap(r => r.cells.flat());
+    // Each width at its natural size, and the least it can be with the labels and the small lines wrapped.
+    const labelNat = Math.min(230, Math.max(...body.map(r => wide(r.label, 'bold', 9.5)))) + 2 * pad, labelLeast = Math.min(labelNat, 170);
+    const value = Math.max(...lines.filter(l => !l.small).map(l => wide(l.s, 'normal', 10.5))), small = Math.max(0, ...lines.filter(l => l.small).map(l => wide(l.s, 'normal', 8)));
+    const names = Math.max(...T.cols.slice(1).map(c => wide(c, 'bold', 10)));
+    const colNat = Math.max(64, Math.min(150, value), Math.min(150, small), Math.min(110, names)) + 2 * pad, colLeast = Math.min(colNat, Math.max(90, Math.min(150, value)) + 2 * pad);
+    const least = labelLeast + n * colLeast, natural = labelNat + n * colNat;
+    const W = width == null ? natural : width, labelW = Math.max(labelLeast, Math.min(labelNat, W - n * colNat)), colW = (W - labelW) / n;
+    const heads = T.cols.map((c, i) => wrap(c, 'bold', 10, (i ? colW : labelW) - 2 * pad));
+    const headH = Math.max(...heads.map(h => h.length)) * 10 * LH + 2 * pad;
+    const rows = T.rows.map(r => {
+      if (r.head != null) return { head: str(r.head), h: 10 * LH + 9 };
+      const label = wrap(r.label, 'bold', 9.5, labelW - 2 * pad);
+      const cells = r.cells.map(c => c.filter(l => l.s).flatMap(l => wrap(l.s, 'normal', l.small ? 8 : 10.5, colW - 2 * pad).map(s => ({ ...l, s, size: l.small ? 8 : 10.5 }))));
+      const cellH = c => c.reduce((a, l) => a + l.size * LH, 0);
+      return { label, cells, cellH, h: Math.max(label.length * 9.5 * LH, ...cells.map(cellH)) + 10 };
+    });
+    // The note keeps a readable line length, and is never wider than the table.
+    const note = wrap(T.note, 'normal', 8.5, Math.min(W, 560));
+    const top = 40, noteH = 12 + note.length * 8.5 * LH + 16;
+    return { least, labelW, colW, W, heads, headH, rows, note, top, H: top + headH + rows.reduce((a, r) => a + r.h, 0) + noteH };
+  };
+  const ruler = new JsPDF({ unit: 'pt' }), free = layout(ruler, null);
+  const ok = ([w, h]) => free.least <= w - 2 * mg && layout(ruler, w - 2 * mg).H <= h - 2 * mg;
+  // Upright or sideways: whichever fits, and if both do, the first where no text has to wrap.
+  const ways = PAPER.map(([w, h]) => [[w, h], [h, w]].filter(ok)).find(x => x.length);
+  const fits = ways && (ways.find(([w]) => free.W <= w - 2 * mg) || ways[0]);
+  const [pw, ph] = fits || [Math.max(612, Math.ceil(free.W + 2 * mg)), Math.max(612, Math.ceil(free.H + 2 * mg))];
+  const doc = new JsPDF({ orientation: pw > ph ? 'landscape' : 'portrait', unit: 'pt', format: [pw, ph], compress: true });
+  doc.setProperties({ title: 'Bell schedule comparison', creator: 'Bell Schedule Modeler' });
+  const L = layout(doc, pw - 2 * mg), x0 = mg, right = x0 + L.W;
+  const set = (style, size, color) => { doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(...color); };
+  const line = (s, x, y, align = 'left') => doc.text(s, x, y, { baseline: 'top', align });
+  set('bold', 15, PC.ink); line('Bell schedule comparison', x0, mg);
+  let y = mg + L.top - 12;
+  doc.setLineWidth(0.6); doc.setFillColor(...PC.sunk); doc.setDrawColor(...PC.strong); doc.rect(x0, y, L.W, L.headH, 'FD');
+  const mid = i => x0 + L.labelW + (i + 0.5) * L.colW;
+  set('bold', 10, PC.ink);
+  L.heads.forEach((h, i) => h.forEach((s, k) => i ? line(s, mid(i - 1), y + pad + k * 10 * LH, 'center') : line(s, x0 + pad, y + pad + k * 10 * LH)));
+  const tableTop = y; y += L.headH;
+  L.rows.forEach(r => {
+    if (r.head != null) {
+      doc.setFillColor(...PC.sunk); doc.setDrawColor(...PC.rule); doc.rect(x0, y, L.W, r.h, 'FD');
+      set('bold', 10, PC.muted); line(r.head, x0 + pad, y + 5);
+    } else {
+      set('bold', 9.5, PC.ink);
+      r.label.forEach((s, k) => line(s, x0 + pad, y + (r.h - r.label.length * 9.5 * LH) / 2 + k * 9.5 * LH));
+      r.cells.forEach((c, i) => {
+        let ty = y + (r.h - r.cellH(c)) / 2;
+        c.forEach(l => { set('normal', l.size, l.color || PC.ink); line(l.s, mid(i), ty, 'center'); ty += l.size * LH; });
+      });
+      doc.setDrawColor(...PC.rule); doc.line(x0, y + r.h, right, y + r.h);
+    }
+    y += r.h;
+  });
+  doc.setDrawColor(...PC.strong); doc.rect(x0, tableTop, L.W, y - tableTop);
+  set('normal', 8.5, PC.muted);
+  L.note.forEach((s, k) => line(s, x0, y + 12 + k * 8.5 * LH));
+  set('normal', 7.5, PC.muted);
+  line(pdfText(`Bell Schedule Modeler · ${madeOn()}`), x0, ph - mg + 4);
+  return doc.output('blob');
+}
+// The PDF button saves whichever view is open.
 async function savePDF() {
   if (pdfBusy) return;
+  const table = S.view === 'compare' ? compareTable() : null;
+  if (S.view === 'compare' && !table) { toast('Select at least one model to compare first.'); return; }
   pdfBusy = true; $('#pdfBtn').disabled = true;
   const m = M(), slow = setTimeout(() => toast('Making the PDF…'), 400);
   try {
-    const blob = await buildPDF(m);
+    const blob = table ? await buildComparePDF(table) : await buildPDF(m);
     clearTimeout(slow);
-    await saveFile(`${fileBase(m)}-schedule.pdf`, blob, 'application/pdf');
+    await saveFile(table ? 'bell-schedule-comparison.pdf' : `${fileBase(m)}-schedule.pdf`, blob, 'application/pdf');
   } catch (e) {
     clearTimeout(slow);
     toast('The PDF couldn\'t be made. Check your internet connection (the PDF maker loads from the web) and try again.');
