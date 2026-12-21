@@ -1841,8 +1841,7 @@ function renderCompareSummary(c, ms, pick) {
       ${timeRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average (Total)</span>`, i => half(acad(null, i), true))}${timeRow(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays (Total)</span>`, i => half(satAdjusted(GR[i].stu), true))}${timeRow(`<span class="help" title="${esc(PCLASS_HELP)}">Weekly Average (Per Class)</span>`, i => perClassAvg(ms[i], GR[i].stu))}${timeRow(`<span class="help" title="${esc(SAT_PCLASS_HELP)}">Adjusted for No Class Saturdays (Per Class)</span>`, i => perClassAvg(ms[i], GR[i].stu, true))}
       ${row('Fewest times a class meets in a week', FEWEST_HELP, (s, i) => CM[i].fewest.n === null ? '–' : `${plural(CM[i].fewest.n, 'meeting')}${nDelta(i, k => CM[k].fewest.n ?? 0, n => plural(n, 'meeting'))}`)}
       ${row('Most times a class meets in a week', MOST_HELP, (s, i) => CM[i].most.n === null ? '–' : `${plural(CM[i].most.n, 'meeting')}${nDelta(i, k => CM[k].most.n ?? 0, n => plural(n, 'meeting'))}`)}
-      ${head(`<span class="help" title="${esc(TRANS_HELP)}">Transitions</span>`)}
-      ${countRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average (Total)</span>`, i => half(trans(null, i)))}${countRow('Week 1', i => trans(0, i))}${countRow('Week 2', i => trans(1, i))}
+      ${countRow(`<span class="help" title="${esc(TRANS_HELP)}">Transitions (Weekly Average)</span>`, i => half(trans(null, i)))}
       ${head('Latest times in the schedule')}
       ${row('Latest Lunch Start', LUNCH_HELP, (s, i) => TM[i].lunch.t === null ? '–' : `${clock12(TM[i].lunch.t)}${which(TM[i].lunch.days)}${nDelta(i, k => TM[k].lunch.t ?? 0, mins)}`)}
       ${row('Latest End of Academic Day', END_HELP, (s, i) => TM[i].end.t === null ? '–' : `${clock12(TM[i].end.t)}${which(TM[i].end.days)}${nDelta(i, k => TM[k].end.t ?? 0, mins)}`)}
