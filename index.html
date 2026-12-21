@@ -341,6 +341,16 @@ textarea.note-in { min-height: 58px; resize: vertical; font: 13px/1.4 var(--f-bo
   .right.folded > .colbar { flex: none; }
   .right.folded .vlabel { writing-mode: horizontal-tb; padding: 0; }
 }
+/* Touch screens: a tap opens the explanations that a mouse shows on hover (see tapTip). iPhones only send taps on text
+   to the page when its cursor is a pointer. */
+.touchnote { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .help, .lanemark[title], [data-tipblock], [data-tiptype], .lt td.stick, .ledger td:first-child { cursor: pointer; }
+  .touchnote { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+#hovercard.tap { pointer-events: auto; max-width: min(360px, calc(100vw - 16px)); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px; font-size: 14.5px; }
+#hovercard.tap .hc-title { font-size: 15px; }
+#hovercard.tap .hc-meta { font-size: 13px; }
 @media (max-width: 760px) {
   .frame, .frame.foldL, .frame.foldR, .frame.foldL.foldR { grid-template-columns: minmax(0, 1fr); }
   .side { position: static; max-height: none; }
@@ -1873,6 +1883,7 @@ function itemInspector(m, f) {
     </div>
     ${showGap ? `<div class="field"><label for="iGap">Passing before this block (min)</label><input class="txt num" id="iGap" type="number" min="0" max="${LIM.gap[1]}" step="1" value="${L.gap}" data-f="iGap"></div>` : ''}
     <div class="field"><label for="iNote">Note for this day only</label><textarea class="txt note-in" id="iNote" maxlength="${NOTE_MAX}" rows="2" placeholder="Shown when you hover over this placement (marked ✎)" data-f="iNote">${esc(f.it.note ?? '')}</textarea></div>
+    ${b.note ? `<p class="hint touchnote"><b>Block note:</b> ${esc(b.note)}</p>` : ''}
     <p class="hint">Ends ${clock(L.end)}. ${custom ? `This placement differs from the ${b.len} min default.` : `Using the ${b.len} min default.`}</p>
     <div class="btnrow">
       ${custom ? '<button class="btn sm" data-act="resetLen">Use default length</button>' : ''}
@@ -2001,7 +2012,7 @@ function renderCompareSummary(c, ms, pick) {
       ${row('Heaviest day', HEAVY_HELP, (s, i) => s.heavy.n ? `${cls(s.heavy.n)}${which(s.heavy.days)}${nDelta(i, k => SM[k].heavy.n, cls)}` : '–')}
     </tbody></table></div>
     ${SM.some(s => s.tooMany) ? '<p class="note warnline">Some days have too many lane combinations to check, so the worst-case rows may be too low for those models.</p>' : ''}
-    <p class="note">For all students: each student is in one grade group, has lunch every day, and is in the same blocks every time they meet (a student with Lunch 1 on Monday has Lunch 1 on every day it meets). The range runs from the lowest to the highest any such student has, and the worst case any of them has is shown.${ms.length > 1 ? ` Differences compare each model with ${esc(ms[0].name)}.` : ''} Hover over a measure's name for how it is counted.</p></div>`;
+    <p class="note">For all students: each student is in one grade group, has lunch every day, and is in the same blocks every time they meet (a student with Lunch 1 on Monday has Lunch 1 on every day it meets). The range runs from the lowest to the highest any such student has, and the worst case any of them has is shown.${ms.length > 1 ? ` Differences compare each model with ${esc(ms[0].name)}.` : ''} ${matchMedia('(hover: none)').matches ? 'Tap' : 'Hover over'} a measure's name for how it is counted.</p></div>`;
 }
 /* ---------- Editing operations ---------- */
 function setDur(m, it, v) { const b = blockOf(m, it.blockId); it.dur = v === b.len ? null : v; }
@@ -2271,6 +2282,7 @@ document.addEventListener('click', e => {
   if (P?.suppressClick) return;
   const a = e.target.closest('[data-act]');
   if (a && !a.closest('dialog')) { actions[a.dataset.act]?.(a); return; }
+  if (lastPointerType !== 'mouse' && tapTip(e)) return;
   const tapped = !a && lastPointerType === 'touch' && e.target.closest('[data-item],[data-pal]');
   if (tapped && !tapped.closest('dialog')) {
     S.sel = tapped.dataset.item ? { kind: 'item', id: tapped.dataset.item } : { kind: 'block', id: tapped.dataset.pal };
@@ -2584,8 +2596,11 @@ function cancelPointer() {
 const hc = $('#hovercard');
 let hcTimer = null, hcFor = null;
 const TIP_SEL = '.blk[data-item], [data-pal], [data-tipblock], [data-tiptype], .tname[data-type]';
+const HELP_SEL = '.help[title], .lanemark[title]'; // a mouse shows these as ordinary title tooltips
 const tipTarget = el => el?.closest?.(TIP_SEL) || null;
 function tipHTML(el) {
+  // Tapped labels (HELP_SEL) hold their explanation in their title.
+  if (el.matches(HELP_SEL)) return `<div class="hc-title">${esc(el.textContent.trim() === '◐' ? 'Only some students' : el.textContent.trim())}</div><div>${esc(el.title)}</div>`;
   const m = M(), note = (label, text) => text ? `<div class="hc-note"><span class="hc-lab">${esc(label)}</span>${esc(text)}</div>` : '';
   const typeId = el.dataset.tiptype || (el.classList.contains('tname') ? el.dataset.type : null);
   if (typeId) {
@@ -2612,11 +2627,12 @@ function tipHTML(el) {
     ${b.groups.length ? `<div class="hc-meta">For ${esc(forText(m, b))}</div>` : ''}
     ${b.limit ? `<div class="hc-meta">Each student attends ${esc(limitText(b.limit))}</div>` : ''}${own}${note('Block note', b.note)}${note(`${t.name} note`, t.note)}`;
 }
-function showTip(el) {
+function showTip(el, tap = false) {
   hcTimer = null;
   if (!document.contains(el) || P || dlg.open) return;
   const html = tipHTML(el); if (!html) return;
-  hc.innerHTML = html; hc.hidden = false;
+  hc.classList.toggle('tap', tap);
+  hc.innerHTML = html; hc.hidden = false; hc.scrollTop = 0;
   // Beside the item when there is room, otherwise below it, always inside the window.
   const r = el.getBoundingClientRect(), w = hc.offsetWidth, h = hc.offsetHeight, pad = 8, W = innerWidth, H = innerHeight;
   let x = r.right + pad, y = r.top;
@@ -2625,22 +2641,39 @@ function showTip(el) {
   hc.style.transform = `translate(${Math.round(x)}px, ${Math.round(clamp(y, pad, H - h - pad))}px)`;
 }
 function hideTip() { clearTimeout(hcTimer); hcTimer = null; hcFor = null; hc.hidden = true; }
+// After a tap, browsers also send made-up mouse events, which mustn't close or replace a card the tap opened.
+const tapped = () => !hc.hidden && hc.classList.contains('tap');
 document.addEventListener('mouseover', e => {
-  if (P || dlg.open) return;
+  if (P || dlg.open || tapped()) return;
   const el = tipTarget(e.target);
   if (el === hcFor) return;
   hideTip();
   if (el) { hcFor = el; hcTimer = setTimeout(() => showTip(el), 350); }
 });
-document.addEventListener('mouseout', e => { if (hcFor && !hcFor.contains(e.relatedTarget)) hideTip(); });
+document.addEventListener('mouseout', e => { if (!tapped() && hcFor && !hcFor.contains(e.relatedTarget)) hideTip(); });
 // Keyboard focus shows the card at once; a mouse click that focuses something does not.
 document.addEventListener('focusin', e => {
   const el = tipTarget(e.target);
   if (el && el === e.target && e.target.matches(':focus-visible')) { hideTip(); hcFor = el; showTip(el); }
 });
 document.addEventListener('focusout', e => { if (hcFor && e.target === hcFor) hideTip(); });
-document.addEventListener('pointerdown', () => hideTip(), true);
-window.addEventListener('scroll', () => hideTip(), true);
+// A touch inside an open card can scroll it, so only a tap there closes it (tapTip).
+let tapOpen = null;
+document.addEventListener('pointerdown', e => { if (hc.contains(e.target)) return; tapOpen = hc.hidden ? null : hcFor; hideTip(); }, true);
+window.addEventListener('scroll', e => { if (e.target !== hc) hideTip(); }, true);
+/* Touch: tapping a label or name that has an explanation opens it, and a tap on it again, on the card, or anywhere else
+   closes it. A tap anywhere in the label's cell counts. Calendar blocks, the block list and type headers aren't
+   included, because a tap on those already opens their settings, which show their notes. */
+function tapTip(e) {
+  if (hc.contains(e.target)) { hideTip(); return true; }
+  const sel = `${HELP_SEL}, [data-tipblock], [data-tiptype]`;
+  const el = e.target.closest(sel) || e.target.closest('.lt td.stick, .ledger td:first-child')?.querySelector(sel);
+  if (!el) return false;
+  const again = el === tapOpen;
+  hideTip();
+  if (!again) { hcFor = el; showTip(el, true); }
+  return true;
+}
 window.addEventListener('blur', () => hideTip());
 
 /* ---------- Keyboard ---------- */
