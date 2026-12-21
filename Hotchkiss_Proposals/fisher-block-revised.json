@@ -4,7 +4,7 @@
  "models": [
   {
    "id": "x68elru5b",
-   "name": "Fisher Block Revised v2 (80 min/7 block)",
+   "name": "40/80 Block",
    "passing": 5,
    "defaultStart": 480,
    "classTarget": null,
