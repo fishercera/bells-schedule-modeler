@@ -1950,7 +1950,7 @@ function grpCols(m, G = grpResults(m)) {
 function renderCompare(c) {
   const ms = S.compare.map(id => S.models.find(m => m.id === id)).filter(Boolean);
   const pick = `<div class="pickrow"><strong>Compare:</strong>${S.models.map(m => `<label><input type="checkbox" id="cmp-${esc(m.id)}" data-f="cmp" data-m="${esc(m.id)}"${S.compare.includes(m.id) ? ' checked' : ''}>${esc(m.name)}</label>`).join('')}
-    <div class="tabs" style="margin-left:auto;font-size:12px"><button data-act="unit" data-u="min" aria-selected="${S.unit === 'min'}" style="padding:1px 8px">min</button><button data-act="unit" data-u="hrs" aria-selected="${S.unit === 'hrs'}" style="padding:1px 8px">h:mm</button></div></div>`;
+    <span style="margin-left:auto;display:flex;gap:8px;align-items:center">${ms.length ? '<button class="btn sm" data-act="copyTable" title="Copy this table to paste into a spreadsheet or document">Copy table</button>' : ''}<span class="tabs" style="font-size:12px"><button data-act="unit" data-u="min" aria-selected="${S.unit === 'min'}" style="padding:1px 8px">min</button><button data-act="unit" data-u="hrs" aria-selected="${S.unit === 'hrs'}" style="padding:1px 8px">h:mm</button></span></span></div>`;
   if (!ms.length) { c.innerHTML = `<div class="cmp">${pick}<p class="note">Select at least one model to see its totals.</p></div>`; return; }
   renderCompareSummary(c, ms, pick);
 }
@@ -1993,7 +1993,7 @@ function renderCompareSummary(c, ms, pick) {
   const row = (label, help, cell) => `<tr><td class="stick"><span class="help" title="${esc(help)}">${label}</span></td>${ms.map((m, i) => `<td class="num">${cell(SM[i], i)}</td>`).join('')}</tr>`;
   const head = txt => `<tr><th class="stick" colspan="${ms.length + 1}" style="text-align:left">${txt}</th></tr>`;
   const plural = (n, w) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
-  const which = list => list.length ? `<span class="delta">${esc(list.slice(0, 3).join(', '))}${list.length > 3 ? ` +${list.length - 3} more` : ''}</span>` : '';
+  const which = (list, what) => list.length ? `<span class="delta" data-info="${what}">${esc(list.slice(0, 3).join(', '))}${list.length > 3 ? ` +${list.length - 3} more` : ''}</span>` : '';
   const days = n => plural(n, 'day'), mins = n => fmtSpan(n), cls = n => `${num(n)} class${n === 1 ? '' : 'es'}`;
   const acad = (w, i) => { const t = GR[i].all.t; return z(w == null ? t.all.acad : t.w[w].acad); };
   c.innerHTML = `<div class="cmp">${pick}
@@ -2004,13 +2004,13 @@ function renderCompareSummary(c, ms, pick) {
       ${row('Most times a class meets in a week', MOST_HELP, (s, i) => CM[i].most.n === null ? '–' : `${plural(CM[i].most.n, 'meeting')}${nDelta(i, k => CM[k].most.n ?? 0, n => plural(n, 'meeting'))}`)}
       ${countRow(`<span class="help" title="${esc(TRANS_HELP)}">Transitions (Weekly Average)</span>`, i => half(trans(null, i)))}
       ${head('Latest times in the schedule')}
-      ${row('Latest Lunch Start', LUNCH_HELP, (s, i) => TM[i].lunch.t === null ? '–' : `${clock12(TM[i].lunch.t)}${which(TM[i].lunch.days)}${nDelta(i, k => TM[k].lunch.t ?? 0, mins)}`)}
-      ${row('Latest End of Academic Day', END_HELP, (s, i) => TM[i].end.t === null ? '–' : `${clock12(TM[i].end.t)}${which(TM[i].end.days)}${nDelta(i, k => TM[k].end.t ?? 0, mins)}`)}
+      ${row('Latest Lunch Start', LUNCH_HELP, (s, i) => TM[i].lunch.t === null ? '–' : `${clock12(TM[i].lunch.t)}${which(TM[i].lunch.days, 'Days')}${nDelta(i, k => TM[k].lunch.t ?? 0, mins)}`)}
+      ${row('Latest End of Academic Day', END_HELP, (s, i) => TM[i].end.t === null ? '–' : `${clock12(TM[i].end.t)}${which(TM[i].end.days, 'Days')}${nDelta(i, k => TM[k].end.t ?? 0, mins)}`)}
       ${head('Worst case for any student')}
-      ${row('Longest Gap', GAP_HELP, (s, i) => s.gap.names.length ? `${days(s.gap.days)}${which(s.gap.names)}${nDelta(i, k => SM[k].gap.days, days)}` : '–')}
-      ${row('Longest Run', LRUN_HELP, (s, i) => s.run.n ? `${mins(s.run.span)}<span class="delta">${cls(s.run.n)}</span>${nDelta(i, k => SM[k].run.span, mins)}` : '–')}
+      ${row('Longest Gap', GAP_HELP, (s, i) => s.gap.names.length ? `${days(s.gap.days)}${which(s.gap.names, 'Classes')}${nDelta(i, k => SM[k].gap.days, days)}` : '–')}
+      ${row('Longest Run', LRUN_HELP, (s, i) => s.run.n ? `${mins(s.run.span)}<span class="delta" data-info="Classes in the run">${cls(s.run.n)}</span>${nDelta(i, k => SM[k].run.span, mins)}` : '–')}
       ${row('Most in sequence', MSEQ_HELP, (s, i) => s.seq ? `${cls(s.seq)}${nDelta(i, k => SM[k].seq, cls)}` : '–')}
-      ${row('Heaviest day', HEAVY_HELP, (s, i) => s.heavy.n ? `${cls(s.heavy.n)}${which(s.heavy.days)}${nDelta(i, k => SM[k].heavy.n, cls)}` : '–')}
+      ${row('Heaviest day', HEAVY_HELP, (s, i) => s.heavy.n ? `${cls(s.heavy.n)}${which(s.heavy.days, 'Days')}${nDelta(i, k => SM[k].heavy.n, cls)}` : '–')}
     </tbody></table></div>
     ${SM.some(s => s.tooMany) ? '<p class="note warnline">Some days have too many lane combinations to check, so the worst-case rows may be too low for those models.</p>' : ''}
     <p class="note">For all students: each student is in one grade group, has lunch every day, and is in the same blocks every time they meet (a student with Lunch 1 on Monday has Lunch 1 on every day it meets). The range runs from the lowest to the highest any such student has, and the worst case any of them has is shown.${ms.length > 1 ? ` Differences compare each model with ${esc(ms[0].name)}.` : ''}<span class="howto"> ${matchMedia('(hover: none)').matches ? 'Tap' : 'Hover over'} a measure's name for how it is counted.</span></p></div>`;
@@ -2154,6 +2154,7 @@ const actions = {
   redo() { restore(redoStack, undoStack); },
   print() { window.print(); },
   pdf() { savePDF(); },
+  copyTable() { copyCompare(); },
   deselect() { S.sel = null; render(); },
   foldCol(el) { const side = el.dataset.side; S.fold[side] = !S.fold[side]; if (side === 'right') rightAuto = false; persist(); render(); },
   foldPanel(el) { const p = el.dataset.p; if (PANELS.includes(p)) { S.fold.panels[p] = !S.fold.panels[p]; persist(); renderKeepFocus(); } },
@@ -2997,10 +2998,67 @@ function compareTable() {
     label: text(r.cells[0]), n: noteOf(r.cells[0]),
     // Each cell is its value, then smaller lines under it (days or names, and the difference from the first model).
     cells: [...r.cells].slice(1).map(td => [{ s: [...td.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim() },
-      ...[...td.querySelectorAll('.delta')].map(d => ({ s: text(d), small: true, color: d.classList.contains('up') ? PC.up : d.classList.contains('down') ? PC.down : PC.muted }))]),
+      ...[...td.querySelectorAll('.delta')].map(d => ({ s: text(d), small: true, info: d.dataset.info || '', color: d.classList.contains('up') ? PC.up : d.classList.contains('down') ? PC.down : PC.muted }))]),
   });
   const note = $('.cmp .note').cloneNode(true); note.querySelector('.howto')?.remove();
   return { cols: [...table.tHead.rows[0].cells].map(text), rows, notes, note: text(note) };
+}
+/* ---------- Copy table ----------
+   The Compare table for pasting: as a table (HTML) for spreadsheets and documents, and as tab-separated text for apps
+   that take only text. Copying works for everyone who can open the published page; saving a file doesn't (see canSave).
+   So that the figures can be used as numbers, each has a cell to itself: the difference and the days or classes under
+   a figure on screen are rows of their own, and a unit moves from the figures to the label ("4 meetings" is 4). */
+function compareRows(T) {
+  const first = T.cols[1], UNIT = / (meetings?|days?|class(?:es)?)$/;
+  // A real minus sign isn't read as one by spreadsheets, and text from a model's or block's name must stay text (csvCell).
+  const plain = v => v.replace(/−/g, '-'), name = v => /^[=+\-@]/.test(v) ? `'${v}` : v;
+  const out = [{ kind: 'top', cells: T.cols.map(name) }];
+  T.rows.forEach(r => {
+    if (r.head != null) { out.push({ kind: 'head', cells: [r.head, ...T.cols.slice(1).map(() => '')] }); return; }
+    const unit = r.cells.map(c => UNIT.exec(c[0].s)?.[1]).find(Boolean) || '', many = { meeting: 'meetings', day: 'days', class: 'classes' }[unit] || unit;
+    const bare = v => plain(v).replace(UNIT, '');
+    // "in a week" labels already say what is counted.
+    out.push({ kind: 'value', cells: [`${r.label}${many && many !== 'meetings' ? ` (${many})` : ''}${r.n ? ` [${r.n}]` : ''}`, ...r.cells.map(c => bare(c[0].s))] });
+    const info = r.cells.map(c => c.find(l => l.info)), diff = r.cells.map(c => c.find(l => l.small && !l.info));
+    if (info.some(Boolean)) { const what = info.find(Boolean).info, num = what === 'Classes in the run'; out.push({ kind: 'sub', cells: [what, ...info.map(l => l ? num ? bare(l.s) : name(l.s) : '')] }); }
+    if (diff.some(Boolean)) out.push({ kind: 'sub', cells: [`Difference from ${first}`, ...diff.map(l => l ? l.s === 'same' ? '0' : bare(l.s) : '')] });
+  });
+  return out;
+}
+function compareCopy() {
+  const T = compareTable(); if (!T) return null;
+  const rows = compareRows(T), notes = [T.note, ...T.notes.map((t, i) => `[${i + 1}] ${t}`), `Bell Schedule Modeler, ${madeOn()}`];
+  const css = { top: 'font-weight:bold;background:#e6efeb;', head: 'font-weight:bold;background:#f5f8f6;', value: '', sub: 'color:#54706a;' };
+  // No merged cells, which get in the way of sorting. The styles are inline because pasting drops anything else.
+  const html = `<meta charset="utf-8"><table style="border-collapse:collapse">${rows.map(r => `<tr>${r.cells.map((v, i) =>
+    `<td style="border:1px solid #b3c6be;padding:3px 7px;font-family:Arial,sans-serif;font-size:10pt;color:#15302a;${css[r.kind]}${i ? 'text-align:center;' : r.kind === 'value' ? 'font-weight:bold;' : r.kind === 'sub' ? 'padding-left:20px;' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table>${notes.map(t => `<p style="font-family:Arial,sans-serif;font-size:9pt;margin:4px 0">${esc(t)}</p>`).join('')}`;
+  const line = r => r.cells.map(v => v.replace(/[\t\r\n]+/g, ' ')).join('\t');
+  return { html, text: `${rows.map(line).join('\r\n')}\r\n\r\n${notes.join('\r\n')}` };
+}
+async function copyCompare() {
+  const c = compareCopy(); if (!c) return;
+  const done = () => toast('Table copied. Paste it into a spreadsheet or document.');
+  // The older copy command comes first: it needs no permission inside claude.ai's frame, and it can carry both formats.
+  // Safari only runs it with something selected, so the table is put on the page, out of sight, while it copies.
+  let took = false;
+  const give = e => { e.preventDefault(); e.stopImmediatePropagation(); e.clipboardData.setData('text/html', c.html); e.clipboardData.setData('text/plain', c.text); took = true; };
+  const box = document.createElement('div'), focus = document.activeElement;
+  box.style.cssText = 'position:fixed;left:-9999px;top:0;user-select:text;-webkit-user-select:text'; box.innerHTML = c.html;
+  document.body.appendChild(box);
+  const sel = getSelection(), range = document.createRange(); range.selectNodeContents(box); sel.removeAllRanges(); sel.addRange(range);
+  document.addEventListener('copy', give, true);
+  let ran = false; try { ran = document.execCommand('copy'); } catch (e) { /* try the newer way */ }
+  document.removeEventListener('copy', give, true); sel.removeAllRanges(); box.remove(); focus?.focus?.({ preventScroll: true });
+  if (ran && took) { done(); return; }
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([c.html], { type: 'text/html' }), 'text/plain': new Blob([c.text], { type: 'text/plain' }) })]);
+    done(); return;
+  } catch (e) { /* text alone */ }
+  try { await navigator.clipboard.writeText(c.text); done(); return; } catch (e) { /* by hand */ }
+  openDlg(`<div class="dlg"><h2>Copy table</h2><p class="hint">This browser didn't allow copying. Select the text below, copy it, and paste it into a spreadsheet.</p>
+    <textarea class="txt" id="cText" readonly aria-label="Table text"></textarea><div class="dlgbtns"><button class="btn" id="cClose">Close</button></div></div>`, d => {
+    const area = $('#cText', d); area.value = c.text; $('#cClose', d).onclick = () => dlg.close(); setTimeout(() => area.select(), 0);
+  });
 }
 async function buildComparePDF(T) {
   const JsPDF = await loadJsPDF();
