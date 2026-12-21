@@ -63,7 +63,9 @@ With nothing tagged, every group's totals equal the totals before groups existed
 
 Compare shows class time and transitions (each with the weekly average, then Week 1 and Week 2) and four worst-case measures for all students. Pick the models to compare with the checkboxes at the top; differences are against the first one picked.
 
-**Weekly Average** (class time and transitions) is the two-week total divided by 2. Minutes are rounded to whole minutes, and transitions show halves, like 43.5. The worst-case measures aren't affected.
+**Weekly Average (Total)** (class time and transitions) is the two-week total divided by 2. Minutes are rounded to whole minutes, and transitions show halves, like 43.5. The worst-case measures aren't affected.
+
+**Weekly Average (Per Class)** (class time) is how many minutes a class meets in an average week: each class block's two-week time divided by 2, averaged over the classes. A class is a class-time block other than a flex block, which isn't a class of its own, so flex time is left out. Saturday classes count at their full scheduled time here. Hover over the label for the same note.
 
 **Adjusted for No Class Saturdays** (under the class time average) is the weekly average class time with Saturday class time counted at 40%. Around 60% of Saturdays in a year have no classes or other blocks, so a Saturday's scheduled time overstates what students get. The adjusted figure takes 60% of both Saturdays' class time off the two-week total, then halves it. A model with no Saturday classes shows the same number as its weekly average.
 

@@ -731,6 +731,15 @@ function totals(m, v = null) {
 const SAT_SHARE = 0.4;
 // The average of the two weeks: half the two-week total. Minutes are rounded to whole minutes; counts keep their halves.
 const half = (r, whole) => { const h = v => whole ? Math.round(v / 2) : v / 2; return { lo: h(r.lo), hi: h(r.hi) }; };
+/* The average class: the weekly average minutes of each class block, averaged over the classes. A class is a
+   class-time block that isn't a flex (a flex isn't a class of its own) and that a student has. n: how many classes. */
+function perClassAvg(m, t) {
+  const ids = m.blocks.filter(b => isAcad(m, b) && !isFlex(m, b) && (t.all.blocks[b.id]?.hi ?? 0) > 0).map(b => b.id);
+  if (!ids.length) return { lo: 0, hi: 0, n: 0 };
+  const avg = k => Math.round(ids.reduce((a, id) => a + t.all.blocks[id][k], 0) / ids.length / 2);
+  return { lo: avg('lo'), hi: avg('hi'), n: ids.length };
+}
+const PCLASS_HELP = 'How many minutes a class meets in an average week: each class block\'s two-week time divided by 2, averaged over all the classes. A class is a class-time block, except a flex block, which isn\'t a class of its own; its time is left out. Saturday classes count at their full scheduled time.';
 const WAVG_HELP = 'The two-week total divided by 2: what an average week comes to. Week 1 and Week 2 are below.';
 function satAdjusted(t) {
   const sat = [6, 13].map(d => t.days[d] || R());
@@ -1694,9 +1703,9 @@ function renderCompareSummary(c, ms, pick) {
   c.innerHTML = `<div class="cmp">${pick}
     <div class="tablewrap"><table class="lt"><thead><tr><th class="stick">${unitLabel() === 'min' ? 'Minutes' : 'Hours'}</th>${ms.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>
       ${head('Class time')}
-      ${timeRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average</span>`, i => half(acad(null, i), true))}${timeRow(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays</span>`, i => half(satAdjusted(GR[i].all.t), true))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
+      ${timeRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average (Total)</span>`, i => half(acad(null, i), true))}${timeRow(`<span class="help" title="${esc(SAT_HELP)}">Adjusted for No Class Saturdays</span>`, i => half(satAdjusted(GR[i].all.t), true))}${timeRow(`<span class="help" title="${esc(PCLASS_HELP)}">Weekly Average (Per Class)</span>`, i => perClassAvg(ms[i], GR[i].all.t))}${timeRow('Week 1', i => acad(0, i))}${timeRow('Week 2', i => acad(1, i))}
       ${head(`<span class="help" title="${esc(TRANS_HELP)}">Transitions</span>`)}
-      ${countRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average</span>`, i => half(trans(null, i)))}${countRow('Week 1', i => trans(0, i))}${countRow('Week 2', i => trans(1, i))}
+      ${countRow(`<span class="help" title="${esc(WAVG_HELP)}">Weekly Average (Total)</span>`, i => half(trans(null, i)))}${countRow('Week 1', i => trans(0, i))}${countRow('Week 2', i => trans(1, i))}
       ${head('Worst case for any student')}
       ${row('Longest Gap', GAP_HELP, (s, i) => s.gap.names.length ? `${days(s.gap.days)}${which(s.gap.names)}${nDelta(i, k => SM[k].gap.days, days)}` : '–')}
       ${row('Longest Run', LRUN_HELP, (s, i) => s.run.n ? `${mins(s.run.span)}<span class="delta">${cls(s.run.n)}</span>${nDelta(i, k => SM[k].run.span, mins)}` : '–')}
